@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Кликер: Нефтяной магнат</title>
+    <script async src="https://games.pikabu.ru/sdk/sdk.js"></script>
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --bg: #0b0d0f;
+            --card: #16191d;
+            --text: #e0e0e0;
+            --green: #00ff88;
+            --red: #ff3366;
+            --accent: #21262d;
+            --uran: #39ff14;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, sans-serif; }
+        html, body {
+            margin: 0; padding: 0; background: var(--bg); color: var(--text);
+            overflow: hidden !important; height: 100%; width: 100%;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            touch-action: none !important; overscroll-behavior: none !important;
+            -webkit-user-select: none; user-select: none;
+        }
+        #app { width: 100%; max-width: 500px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; position: relative; background: var(--bg); overflow: hidden; }
+        header { padding: 8px 12px; background: linear-gradient(to bottom, #000, var(--bg)); border-bottom: 1px solid #333; z-index: 10; flex-shrink: 0; position: relative; }
+        .balance-glow { font-size: clamp(22px, 4vw, 34px); font-weight: 900; color: var(--gold); text-align: center; text-shadow: 0 0 20px rgba(255,204,0,0.4); letter-spacing: -1px; }
+        .top-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+        .mini-card { background: var(--accent); padding: 4px 2px; border-radius: 6px; text-align: center; border: 1px solid #333; }
+        .mini-card div { font-size: 7px; color: #888; text-transform: uppercase; margin-bottom: 1px; }
+        .mini-card b { font-size: 9px; display: block; overflow: hidden; white-space: nowrap; }
+        .flex { display: flex; align-items: center; justify-content: space-between; }
+        main { flex: 1; overflow-y: auto; padding: 8px 10px 75px; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+        main::-webkit-scrollbar { display: none; }
+        .spacer-bottom { height: 10px; width: 100%; flex-shrink: 0; }
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .ui-card { background: var(--card); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #2a2f36; }
+        .btn-main { background: var(--gold); color: #000; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; transition: 0.2s; box-shadow: 0 3px 0 #b38f00; font-size: clamp(11px, 1.8vw, 14px); }
+        .btn-main:active { transform: translateY(2px); box-shadow: 0 1px 0 #b38f00; }
+        .btn-main:disabled { background: #2c2c2c; color: #555; box-shadow: none; cursor: not-allowed; }
+        .click-zone { height: clamp(150px, 28vh, 260px); display: flex; align-items: center; justify-content: center; position: relative; }
+        .main-rig { width: clamp(110px, 22vw, 180px); height: clamp(110px, 22vw, 180px); background: #1c1f24; border: 5px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: clamp(36px, 8vw, 70px); cursor: pointer; transition: 0.1s; position: relative; }
+        .main-rig:active { transform: scale(0.92); }
+        .particle { position: absolute; color: var(--gold); font-weight: 900; pointer-events: none; animation: floatUp 0.8s ease-out forwards; font-size: clamp(14px, 2.5vw, 20px); }
+        @keyframes floatUp { to { transform: translateY(-80px); opacity: 0; } }
+        nav { position: absolute; bottom: 0; width: 100%; height: 65px; background: #121417; display: flex; border-top: 1px solid #2a2f36; z-index: 100; justify-content: space-around; align-items: center; }
+        .n-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 7px; color: #666; cursor: pointer; padding: 4px 2px; }
+        .n-item.active { color: var(--gold); }
+        .n-item i { font-size: clamp(16px, 3vw, 22px); margin-bottom: 2px; font-style: normal; }
+        .n-item span { font-size: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+        .item-card { background: var(--accent); border-radius: 10px; padding: 8px; text-align: center; border: 1px solid #333; }
+        .item-icon { font-size: 20px; margin-bottom: 3px; }
+        .item-name { font-size: 10px; font-weight: bold; margin-bottom: 2px; }
+        .item-desc { font-size: 8px; color: #888; margin-bottom: 3px; min-height: 20px; }
+        .item-price { font-size: 9px; color: var(--gold); }
+        .item-owned { font-size: 8px; color: var(--green); margin-top: 2px; }
+        .quest-card { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; border-left: 3px solid #444; }
+        .quest-card.done { border-left-color: var(--green); }
+        .quest-card b { font-size: 12px; }
+        .quest-card small { font-size: 10px; }
+        .double-click-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; text-align: center; font-size: clamp(11px, 1.8vw, 14px); }
+        .boost-badge { position: absolute; top: 10px; right: 10px; background: var(--green); color: #000; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; z-index: 5; }
+        .boost-timer { font-size: 11px; color: var(--green); text-align: center; margin-top: 3px; }
+        .cooldown-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border-radius: 50%; z-index: 10; }
+        .promo-input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #333; background: var(--accent); color: white; margin-top: 8px; text-align: center; font-size: 13px; }
+        .promo-btn { background: linear-gradient(45deg, #ff0066, #ff6600); color: white; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
+
+        /* === КОЛЕСО === */
+        .wheel-wrapper { position: relative; width: clamp(200px, 50vw, 300px); height: clamp(200px, 50vw, 300px); margin: 20px auto 10px; }
+        .wheel { width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden; border: 6px solid var(--gold); background: #1a1a1a; transition: transform 4.2s cubic-bezier(0.15, 0.9, 0.25, 1); }
+        .wheel-segment { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .wheel-label { position: absolute; pointer-events: none; text-align: center; white-space: nowrap; z-index: 2; }
+        .wheel-label .wl-icon { font-size: clamp(14px, 2.5vw, 20px); line-height: 1; }
+        .wheel-label .wl-text { font-size: clamp(8px, 1.5vw, 11px); font-weight: bold; color: #000; margin-top: 2px; }
+        .wheel-center { position: absolute; width: clamp(50px, 12vw, 70px); height: clamp(50px, 12vw, 70px); background: var(--gold); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 2vw, 13px); font-weight: bold; color: #000; border: 3px solid #000; cursor: pointer; text-align: center; line-height: 1.1; padding: 4px; }
+        .wheel-pointer { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 34px; height: 34px; background: var(--red); clip-path: polygon(0% 0%, 100% 0%, 50% 100%); z-index: 20; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+        .wheel-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; font-size: clamp(12px, 2vw, 16px); cursor: pointer; margin-top: 10px; width: 100%; max-width: 280px; }
+        .wheel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .wheel-stats { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10px; color: #888; }
+
+        .uran-click-zone { height: clamp(130px, 22vh, 200px); display: flex; align-items: center; justify-content: center; position: relative; }
+        .uran-rig { width: clamp(90px, 18vw, 150px); height: clamp(90px, 18vw, 150px); background: radial-gradient(circle at 30% 30%, #39ff14, #00aa00); border: 5px solid var(--uran); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: clamp(36px, 7vw, 60px); cursor: pointer; transition: 0.1s; position: relative; color: white; text-shadow: 0 0 20px black; }
+        .uran-rig:active { transform: scale(0.92); }
+        .uran-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+        .uran-stat-card { background: var(--accent); padding: 6px; border-radius: 8px; border: 1px solid var(--uran); }
+        .uran-stat-value { color: var(--uran); font-weight: bold; font-size: clamp(13px, 2vw, 16px); }
+        .slider-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--card); border: 4px solid var(--gold); border-radius: 16px; padding: 20px; z-index: 10000; text-align: center; min-width: 280px; max-width: 90%; color: white; }
+        .slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #333; border-radius: 5px; outline: none; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: var(--gold); border-radius: 50%; cursor: pointer; }
+        .slider-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .slider-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .slider-btn.confirm { background: var(--green); color: black; }
+        .slider-btn.cancel { background: var(--red); color: white; }
+        .prize-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--card); border: 4px solid var(--gold); border-radius: 16px; padding: 20px; z-index: 1000; text-align: center; min-width: 260px; max-width: 90%; }
+        .prize-icon { font-size: 50px; margin-bottom: 10px; }
+        .prize-title { color: var(--gold); font-size: 22px; margin-bottom: 8px; }
+        .prize-amount { font-size: 28px; font-weight: bold; color: var(--green); margin-bottom: 15px; }
+        .game-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--card); color: var(--text); padding: 10px 20px; border-radius: 10px; font-weight: bold; z-index: 2000; text-align: center; min-width: 200px; max-width: 90%; border: 2px solid var(--gold); box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none; font-size: 13px; }
+        .game-notification.success { border-color: var(--green); background: linear-gradient(45deg, #00aa55, #006633); }
+        .game-notification.error { border-color: var(--red); background: linear-gradient(45deg, #aa3333, #661111); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 999; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; pointer-events: all !important; }
+        .loading-overlay.hidden { opacity: 0; pointer-events: none !important; }
+        .loading-spinner { width: 50px; height: 50px; border: 5px solid rgba(255,204,0,0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        .loading-text { color: var(--gold); font-size: 16px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; animation: pulse 1.5s ease infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .player-id { font-size: 9px; color: var(--gold); text-align: center; margin-top: 3px; padding: 2px; background: rgba(255,204,0,0.1); border-radius: 4px; cursor: pointer; }
+        .time-display { font-size: 11px; color: #888; margin-left: auto; }
+        .rank-badge { font-size: clamp(11px, 2vw, 14px); font-weight: bold; color: var(--gold); }
+        .exp-bar { width: 100%; height: 6px; background: #222; border-radius: 4px; margin-top: 6px; }
+        .exp-fill { height: 100%; background: var(--gold); width: 0%; transition: 0.5s; }
+        .header-buttons { position: absolute; top: 8px; right: 10px; display: flex; gap: 6px; z-index: 20; }
+        .header-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: transform 0.2s, opacity 0.2s; border: 2px solid var(--gold); }
+        .header-btn:active { transform: scale(0.9); }
+        .header-btn.uran-btn { background: linear-gradient(45deg, #39ff14, #00cc00); color: black; }
+        .header-btn.uran-btn.disabled { background: #2c2c2c; border-color: #666; opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .mission-btn { background: linear-gradient(45deg, #0066ff, #00ccff); color: white; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 4px; width: 100%; font-size: 12px; }
+        .mission-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .mission-info { font-size: 9px; color: #888; margin-top: 4px; }
+        canvas { width: 100%; height: 90px; background: #050505; border-radius: 10px; }
+        @media (orientation: landscape) {
+            #app { max-width: 100%; width: 100%; }
+            header { padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+            header > .flex:first-child { display: none; }
+            .balance-glow { font-size: clamp(18px, 3vh, 26px); order: 1; flex: 1; text-align: left; padding-left: 8px; }
+            .player-id { font-size: 8px; margin-top: 0; order: 2; flex: 0 0 auto; padding: 2px 6px; }
+            .top-grid { order: 3; flex: 0 0 100%; margin-top: 2px; gap: 3px; }
+            .mini-card { padding: 2px; }
+            .mini-card div { font-size: 6px; }
+            .mini-card b { font-size: 8px; }
+            .header-buttons { position: absolute; top: 4px; right: 8px; }
+            .header-btn { width: 28px; height: 28px; font-size: 15px; border-width: 2px; }
+            main { padding: 6px 12px 60px; }
+            .click-zone { height: clamp(120px, 25vh, 180px); }
+            .main-rig { width: clamp(80px, 15vh, 120px); height: clamp(80px, 15vh, 120px); font-size: clamp(28px, 6vh, 45px); border-width: 4px; }
+            nav { height: 55px; }
+            .n-item { padding: 2px 1px; }
+            .n-item i { font-size: clamp(14px, 2.5vh, 18px); margin-bottom: 1px; }
+            .n-item span { font-size: 5px; }
+            .ui-card { padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; }
+            .uran-click-zone { height: clamp(90px, 20vh, 130px); }
+            .uran-rig { width: clamp(70px, 15vh, 100px); height: clamp(70px, 15vh, 100px); font-size: clamp(28px, 6vh, 45px); border-width: 4px; }
+            .wheel-wrapper { width: clamp(160px, 28vh, 220px); height: clamp(160px, 28vh, 220px); margin: 10px auto 6px; }
+            .wheel-center { width: clamp(36px, 8vh, 50px); height: clamp(36px, 8vh, 50px); font-size: clamp(9px, 1.5vh, 11px); }
+            .wheel-btn { padding: 6px 14px; font-size: clamp(11px, 1.8vh, 14px); margin-top: 6px; }
+            .items-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+            .item-card { padding: 5px; }
+            .item-icon { font-size: 16px; }
+            .item-name { font-size: 9px; }
+            .item-desc { font-size: 7px; }
+            .item-price { font-size: 8px; }
+            .game-notification { font-size: 11px; padding: 6px 14px; top: 8px; }
+            .prize-popup { padding: 15px; min-width: 220px; }
+            .prize-icon { font-size: 40px; margin-bottom: 6px; }
+            .prize-title { font-size: 18px; margin-bottom: 4px; }
+            .prize-amount { font-size: 22px; margin-bottom: 10px; }
+            .slider-popup { padding: 14px; min-width: 240px; }
+            .promo-input { padding: 6px; font-size: 12px; }
+            .promo-btn { padding: 6px; font-size: 12px; }
+            .btn-main { padding: 6px 12px; font-size: clamp(10px, 1.6vh, 13px); }
+            .double-click-btn { padding: 7px; font-size: clamp(10px, 1.6vh, 13px); margin-top: 5px; }
+            .quest-card { padding: 6px 8px; margin-bottom: 4px; }
+            .quest-card b { font-size: 11px; }
+            .quest-card small { font-size: 9px; }
+            canvas { height: 70px; }
+        }
+        @media (orientation: landscape) and (max-height: 400px) {
+            .balance-glow { font-size: 16px; }
+            .main-rig { width: 70px; height: 70px; font-size: 26px; }
+            .click-zone { height: 100px; }
+            nav { height: 48px; }
+            .n-item i { font-size: 12px; }
+            .n-item span { font-size: 4px; }
+            main { padding-bottom: 52px; }
+        }
+        @media (min-width: 600px) and (max-width: 1024px) {
+            .main-rig { width: 200px; height: 200px; font-size: 80px; }
+            .click-zone { height: 280px; }
+            .balance-glow { font-size: 38px; }
+        }
+        @media (min-width: 1025px) { #app { max-width: 500px; } }
+        @media (orientation: landscape) and (min-width: 1025px) { #app { max-width: 100%; } }
+    </style>
+</head>
+<body>
+
+<div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">ЗАГРУЗКА...</div>
+</div>
+
+<div id="app">
+    <header>
+        <div class="flex" style="margin-bottom:2px">
+            <span class="rank-badge" id="rank-name">...</span>
+            <span class="time-display" id="time-display">00:00</span>
+        </div>
+        <div class="header-buttons">
+            <div id="uran-switch-btn" class="header-btn uran-btn disabled" onclick="if(!this.classList.contains('disabled')){switchToUranClicker();}">☢️</div>
+        </div>
+        <div id="m-display" class="balance-glow">0 ₽</div>
+        <div class="player-id" id="player-id-display" onclick="copyPlayerId()">ID: <span id="player-id">...</span> 📋</div>
+        <div class="top-grid">
+            <div class="mini-card"><div>НЕФТЬ</div>🛢️ <b id="o-val">0</b></div>
+            <div class="mini-card"><div>БЕНЗИН</div>⛽ <b id="g-val">0</b></div>
+            <div class="mini-card"><div>БИТКОИН</div>₿ <b id="b-val">0.00</b></div>
+            <div class="mini-card"><div>БАНК</div>🏦 <b id="s-val">0</b></div>
+            <div class="mini-card"><div>ДОЛЛАР</div>$ <b id="usd-val">0</b></div>
+        </div>
+    </header>
+
+    <main id="main-scroll">
+        <div id="p-mining" class="page active">
+            <div class="click-zone">
+                <div class="main-rig" id="rig-btn">🏗️<div id="cooldown-overlay" class="cooldown-overlay" style="display: none;"></div></div>
+                <div id="boost-badge" class="boost-badge" style="display: none;">2x</div>
+            </div>
+            <div class="ui-card" style="text-align: center;">
+                <button class="double-click-btn" onclick="activateDoubleClick()" id="double-click-btn">🎬 УДВОЕНИЕ КЛИКА НА 30 СЕК<div id="boost-timer" class="boost-timer"></div></button>
+            </div>
+            <div class="ui-card flex">
+                <div><b>Улучшение бура</b><br><small id="dr-info">Уровень 1/25</small></div>
+                <button class="btn-main" onclick="buyUpgrade('dr')" id="btn-upg-val">100 ₽</button>
+            </div>
+            <div class="items-section">
+                <h3 style="color: var(--gold); margin: 8px 0 6px 0; font-size: clamp(13px, 2vw, 16px);">🎁 ПРЕДМЕТЫ</h3>
+                <div class="items-grid" id="items-container"></div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-uran" class="page">
+            <div class="ui-card" style="border-color: var(--uran);">
+                <div class="flex">
+                    <h2 style="color: var(--uran); margin: 0; font-size: clamp(16px, 3vw, 22px);">☢️ УРАНОВЫЙ РУДНИК</h2>
+                    <button class="btn-main" style="background: var(--gold); padding: 5px 10px; font-size: 11px;" onclick="switchToOilClicker()">🔙 НАЗАД</button>
+                </div>
+                <div class="uran-click-zone">
+                    <div class="uran-rig" id="uran-rig-btn">☢️</div>
+                </div>
+                <div class="uran-stats">
+                    <div class="uran-stat-card"><div style="font-size: 16px;">☢️</div><div class="uran-stat-value" id="uran-val">0</div><div style="font-size: 8px; color: #888;">УРАН</div></div>
+                    <div class="uran-stat-card"><div style="font-size: 16px;">⚡</div><div class="uran-stat-value" id="uran-level-val">1</div><div style="font-size: 8px; color: #888;">УРОВЕНЬ</div></div>
+                    <div class="uran-stat-card"><div style="font-size: 16px;">💰</div><div class="uran-stat-value" id="uran-price-val">2000</div><div style="font-size: 8px; color: #888;">ЦЕНА/ЕД</div></div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <div class="ui-card flex" style="padding: 8px 10px;">
+                        <div><b style="font-size: 12px;">🚀 УЛУЧШЕНИЕ БУРА</b><br><small id="uran-dr-info" style="font-size: 10px;">Уровень 1/15</small></div>
+                        <button class="btn-main" onclick="buyUranUpgrade()" id="btn-uran-upg-val" style="font-size: 10px; padding: 5px 10px;">20 000 $</button>
+                    </div>
+                    <div class="ui-card" style="padding: 8px 10px;">
+                        <div class="flex">
+                            <div><b style="font-size: 12px;">💎 ПРОДАТЬ ВЕСЬ УРАН</b><br><small style="font-size: 9px;">Цена: 2 000 $/ед</small></div>
+                            <button class="btn-main" onclick="sellUranAll()" id="sell-uran-btn" style="font-size: 10px; padding: 5px 10px;">ПРОДАТЬ</button>
+                        </div>
+                    </div>
+                    <div class="items-section">
+                        <h3 style="color: var(--uran); margin: 8px 0 6px 0; font-size: clamp(12px, 2vw, 14px);">☢️ УРАНОВЫЕ УЛУЧШЕНИЯ</h3>
+                        <div class="items-grid" id="uran-items-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-profile" class="page">
+            <div class="ui-card" style="text-align: center;">
+                <div style="font-size: 50px;">👤</div>
+                <h2 id="prof-rank" style="color: var(--gold); font-size: clamp(18px, 3vw, 24px);">...</h2>
+                <div class="exp-bar"><div class="exp-fill" id="exp-f"></div></div>
+                <p style="font-size: clamp(11px, 1.8vw, 14px);">До следующего ранга: <span id="exp-t">0</span> ₽</p>
+                <div style="margin-top:8px;padding-top:8px;border-top:1px solid #333;font-size:11px;">
+                    👑 Коллекция: <b id="prof-lux" style="color:var(--gold);">0/16</b> · 
+                    Бонус: <b id="prof-lux-bonus" style="color:var(--green);">+0%</b>
+                </div>
+            </div>
+            <div class="ui-card">
+                <h3 style="color: var(--gold); margin-bottom: 6px; font-size: clamp(14px, 2vw, 16px);">🎫 ПРОМОКОДЫ</h3>
+                <input type="text" class="promo-input" id="promo-code" placeholder="Введите промокод" maxlength="20">
+                <button class="promo-btn" onclick="activatePromoCode()">АКТИВИРОВАТЬ</button>
+                <div style="margin-top: 10px; font-size: 9px; color: #888; text-align: center;">
+                    Примеры: <span style="color: var(--gold);">OILMAGNAT2024</span> • <span style="color: var(--gold);">BLACKGOLD100</span> • <span style="color: var(--gold);">SPACEOIL50</span>
+                </div>
+            </div>
+            <h3 style="font-size: clamp(14px, 2vw, 16px);">🎯 ЗАДАНИЯ</h3>
+            <div id="quest-container"></div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-biz" class="page">
+            <div id="biz-container"></div>
+            <div id="space-container"></div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-market" class="page">
+            <div class="ui-card">
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>НЕФТЬ BRENT</span> <span id="o-price" style="color:var(--gold)">15 ₽</span></div>
+                <canvas id="o-chart"></canvas>
+                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="o-sell-price" style="color:var(--green);font-weight:bold;">15 ₽</span></div>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <button class="btn-main" style="flex: 1; font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openOilSlider('sell')">ПРОДАТЬ НЕФТЬ</button>
+                </div>
+            </div>
+            <div class="ui-card">
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БЕНЗИН</span> <span id="g-price" style="color:var(--gold)">15 ₽</span></div>
+                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="g-sell-price" style="color:var(--green);font-weight:bold;">15 ₽</span></div>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <button class="btn-main" style="flex: 1; font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openGasSlider('sell')">ПРОДАТЬ БЕНЗИН</button>
+                </div>
+            </div>
+            <div class="ui-card">
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БИТКОИН</span> <span id="b-price" style="color:var(--green)">40 000 ₽</span></div>
+                <canvas id="b-chart"></canvas>
+                <div style="font-size:10px;color:#888;margin-top:4px;">
+                    Покупка: <span id="b-buy-price" style="color:var(--red);font-weight:bold;">41 200 ₽</span> ·
+                    Продажа: <span id="b-sell-price" style="color:var(--green);font-weight:bold;">38 800 ₽</span>
+                </div>
+                <div class="flex" style="gap:8px; margin-top:6px;">
+                    <button class="btn-main" style="flex:1; background:var(--red); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openBtcSlider('buy')">КУПИТЬ BTC</button>
+                    <button class="btn-main" style="flex:1; background:var(--green); color:#000; font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openBtcSlider('sell')">ПРОДАТЬ BTC</button>
+                </div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-bonus" class="page">
+            <div class="ui-card" style="text-align:center;">
+                <div style="font-size:50px;">🎁</div>
+                <h2 style="font-size: clamp(16px, 2.5vw, 20px);">Бонусы за рекламу</h2>
+                <p style="font-size: clamp(11px, 1.8vw, 14px);">Смотри рекламу и получай награды</p>
+                <button class="btn-main" style="width:100%; margin-bottom: 6px; font-size: clamp(11px, 1.8vw, 14px);" onclick="showAdForRub()">💰 +15 000 ₽ ЗА РЕКЛАМУ</button>
+                <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #00ff88, #00cc00); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForUSD()">💵 $50 ЗА РЕКЛАМУ</button>
+                <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #ff6600, #ff3300); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForOil()">🛢️ 1 000 НЕФТИ ЗА РЕКЛАМУ</button>
+                <button class="btn-main" style="width:100%; background: linear-gradient(45deg, #ff00ff, #9900ff); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForBTC()" id="btc-ad-btn">₿ 1 BTC ЗА РЕКЛАМУ</button>
+                <div id="btc-ad-timer" style="font-size: 11px; color: #888; margin-top: 4px;"></div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-lux" class="page">
+            <div id="lux-container"></div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-bank" class="page">
+            <div class="ui-card">
+                <h3 style="font-size: clamp(14px, 2vw, 18px);">🏦 Центральный Банк</h3>
+                <div class="balance-glow" style="font-size:clamp(20px, 4vw, 28px);" id="bank-val">0 ₽</div>
+
+                <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;background:rgba(0,255,136,0.08);padding:6px 10px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);">
+                    <span>Ставка: <b id="bank-rate" style="color:var(--green);">0.5%</b>/мин</span>
+                    <span>Прирост: <b id="bank-gain" style="color:var(--green);">0 ₽</b>/мин</span>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <div style="font-size:10px;color:#888;margin-bottom:4px;">💰 Внести с баланса:</div>
+                    <div class="flex" style="gap:6px;">
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;" onclick="bankAction('in25')">+25%</button>
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;" onclick="bankAction('in50')">+50%</button>
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;" onclick="bankAction('in100')">ВСЁ</button>
+                    </div>
+                    <div style="font-size:10px;color:#888;margin:8px 0 4px;">💸 Снять на баланс:</div>
+                    <div class="flex" style="gap:6px;">
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;background:#444;" onclick="bankAction('out25')">-25%</button>
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;background:#444;" onclick="bankAction('out50')">-50%</button>
+                        <button class="btn-main" style="flex:1;font-size:10px;padding:6px 4px;background:#444;" onclick="bankAction('out100')">ВСЁ</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #333;">
+                    <div class="flex" style="margin-bottom: 6px;">
+                        <div><div style="font-size: 10px; color: #888;">Курс доллара</div><div id="usd-rate" style="font-size: clamp(14px, 2vw, 18px);">75 ₽</div></div>
+                        <div style="text-align: right;"><div style="font-size: 10px; color: #888;">Ваши доллары</div><div style="color: var(--green); font-weight: bold; font-size: clamp(14px, 2vw, 18px);" id="usd-balance">$0</div></div>
+                    </div>
+                    <div class="flex" style="gap:8px;">
+                        <button class="btn-main" style="flex:1; background: var(--green); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('buy')">КУПИТЬ $</button>
+                        <button class="btn-main" style="flex:1; background: var(--red); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('sell')">ПРОДАТЬ $</button>
+                    </div>
+                </div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+
+        <div id="p-fortune" class="page">
+            <div class="ui-card" style="text-align: center;">
+                <h2 style="color: var(--gold); margin-bottom: 10px; font-size: clamp(16px, 2.5vw, 22px);">🎡 КОЛЕСО НАГРАД</h2>
+                <div class="wheel-wrapper">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                    <div class="wheel-center">КРУТИТЬ</div>
+                </div>
+                <div class="wheel-stats">
+                    <div>Бесплатный спин: <span id="free-spin-timer">24:00:00</span></div>
+                </div>
+                <button class="wheel-btn" onclick="spinWheel('free')" id="free-spin-btn">🎁 БЕСПЛАТНЫЙ СПИН</button>
+                <button class="wheel-btn" onclick="spinWheel('ad')" id="ad-spin-btn" style="margin-top: 6px;">📺 СПИН ЗА РЕКЛАМУ</button>
+                <div style="font-size: 10px; color: #888; margin-top: 6px;">Призы — внутриигровые ресурсы. Один бесплатный спин в 24 часа.</div>
+            </div>
+            <div class="ui-card" style="margin-top: 10px;">
+                <h3 style="color: var(--gold); margin-bottom: 6px; font-size: clamp(13px, 2vw, 16px);">🏆 ВОЗМОЖНЫЕ ПРИЗЫ</h3>
+                <div id="wheel-prizes" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;"></div>
+            </div>
+            <div class="spacer-bottom"></div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="n-item active" onclick="nav('mining', this)"><i>🏗️</i><span>ДОБЫЧА</span></div>
+        <div class="n-item" onclick="nav('profile', this)"><i>👤</i><span>ПРОФИЛЬ</span></div>
+        <div class="n-item" onclick="nav('biz', this)"><i>🏭</i><span>БИЗНЕС</span></div>
+        <div class="n-item" onclick="nav('market', this)"><i>📈</i><span>БИРЖА</span></div>
+        <div class="n-item" onclick="nav('bank', this)"><i>🏦</i><span>БАНК</span></div>
+        <div class="n-item" onclick="nav('bonus', this)"><i>🎁</i><span>БОНУС</span></div>
+        <div class="n-item" onclick="nav('lux', this)"><i>💎</i><span>ЛЮКС</span></div>
+        <div class="n-item" onclick="nav('fortune', this)"><i>🎡</i><span>КОЛЕСО</span></div>
+    </nav>
+</div>
+
+<div id="prize-popup" class="prize-popup" style="display: none;">
+    <div class="prize-icon" id="prize-icon">🎁</div>
+    <div class="prize-title" id="prize-title">ВЫ ВЫИГРАЛИ!</div>
+    <div class="prize-amount" id="prize-amount">0</div>
+    <button class="btn-main" onclick="closePrizePopup()" style="width: 100%;">ОК</button>
+</div>
+
+<div id="slider-popup" class="slider-popup" style="display: none;">
+    <div id="slider-icon" style="font-size: 30px;">🛢️</div>
+    <div id="slider-title" style="font-size: 16px; color: var(--gold); margin-bottom: 10px;">Продажа нефти</div>
+    <div id="slider-amount" style="font-size: 22px; color: var(--green); margin: 8px 0;">0</div>
+    <div class="slider-container" style="margin: 10px 0;"><input type="range" id="slider" class="slider" min="0" max="100" value="0" step="1"></div>
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #888;"><span id="slider-min">0</span><span id="slider-max">100</span></div>
+    <div id="slider-total" style="margin-top: 6px; color: var(--gold); font-size: 14px;">Итого: 0 ₽</div>
+    <div class="slider-buttons">
+        <button class="slider-btn confirm" onclick="confirmSlider()">ПОДТВЕРДИТЬ</button>
+        <button class="slider-btn cancel" onclick="closeSlider()">ОТМЕНА</button>
+    </div>
+</div>
+
+<div id="overlay" class="overlay" style="display: none;"></div>
+
+<script>
+// ================= ЗАЩИТА ОТ ЖЕСТОВ =================
+(function() {
+    document.addEventListener('touchmove', function(e) {
+        if (!e.target.closest('#main-scroll')) e.preventDefault();
+    }, { passive: false });
+    document.body.style.overscrollBehavior = 'none';
+    document.documentElement.style.overscrollBehavior = 'none';
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('gesturechange', e => e.preventDefault());
+    document.addEventListener('gestureend', e => e.preventDefault());
+})();
+
+// ================= SDK-ОБЁРТКА PIKABU =================
+const PkbSDK_ = {
+    sdk: null,
+    isReady: false,
+    async init() {
+        try {
+            if (typeof PkbSDK !== 'undefined' && typeof PkbSDK.init === 'function') {
+                this.sdk = await PkbSDK.init();
+                this.isReady = true;
+                return true;
+            }
+        } catch (e) { console.warn('⚠️ SDK недоступен:', e); }
+        return false;
+    },
+    gameStarted() {
+        if (this.isReady && this.sdk && typeof this.sdk.gameStarted === 'function') {
+            try { this.sdk.gameStarted(); } catch (e) {}
+        }
+    },
+    async showRewardedAd() {
+        if (this.isReady && this.sdk && this.sdk.ads && this.sdk.ads.rewarded) {
+            try {
+                const canShow = await this.sdk.ads.rewarded.canShow();
+                if (!canShow) return false;
+                const result = await this.sdk.ads.rewarded.show();
+                return result && result.rendered === true;
+            } catch (e) { return false; }
+        }
+        return new Promise(resolve => setTimeout(() => resolve(true), 400));
+    },
+    async showFullscreenAd() {
+        if (this.isReady && this.sdk && this.sdk.ads && this.sdk.ads.fullscreen) {
+            try {
+                const canShow = await this.sdk.ads.fullscreen.canShow();
+                if (!canShow) return false;
+                await this.sdk.ads.fullscreen.show();
+                return true;
+            } catch (e) { return false; }
+        }
+        return false;
+    },
+    getPlayerId() {
+        if (this.isReady && this.sdk && this.sdk.player && this.sdk.player.id) return String(this.sdk.player.id);
+        return null;
+    },
+    save(key, value) {
+        const str = JSON.stringify(value);
+        if (this.isReady && this.sdk && this.sdk.storage) {
+            try { this.sdk.storage.set(key, str); } catch (e) {}
+        }
+        try { localStorage.setItem('pkb_' + key, str); } catch (e) {}
+    },
+    load(key) {
+        if (this.isReady && this.sdk && this.sdk.storage) {
+            try {
+                const data = this.sdk.storage.get(key);
+                if (data) return JSON.parse(data);
+            } catch (e) {}
+        }
+        try {
+            const data = localStorage.getItem('pkb_' + key);
+            if (data) return JSON.parse(data);
+        } catch (e) {}
+        return null;
+    }
+};
+
+// ================= ГЛОБАЛЬНОЕ СОСТОЯНИЕ =================
+var isPaused = false;
+var activeEvent = null;
+var lastBtcAdTime = 0;
+const BTC_AD_COOLDOWN = 3 * 60 * 1000;
+var saveTimeout = null;
+const SAVE_DELAY = 600;
+var playerId = "";
+var usdRate = 75;
+var currentSliderType = null;
+var currentSliderAction = null;
+var currentSliderPrice = 0;
+var currentClicker = 'oil';
+var currentPage = 'mining';
+var lastPageChange = 0;
+
+// ================= КОНСТАНТЫ =================
+const DRILL_MAX = 25;
+const DRILL_BASE = 100;
+const DRILL_MULT = 1.6;
+const URAN_DRILL_MAX = 15;
+
+function getDrillCost(level) { return Math.floor(DRILL_BASE * Math.pow(DRILL_MULT, level - 1)); }
+
+// ================= КОНФИГ БИЗНЕСОВ =================
+const bizConfig = [
+    { id:'ref',    name:'НПЗ',                 icon:'🏭', price:5000,        cap:30, mult:1.22, perUnit:8,   unitLabel:'нефть → бензин/с', desc:'Перерабатывает нефть в бензин' },
+    { id:'gas',    name:'АЗС',                 icon:'⛽', price:15000,       cap:50, mult:1.22, perUnit:4,   unitLabel:'бензин → ₽/с',     desc:'Продаёт бензин по 30 ₽/ед.' },
+    { id:'plt',    name:'Буровая вышка',       icon:'⚓', price:100000,      cap:50, mult:1.22, perUnit:15,  unitLabel:'нефти/с',          desc:'Добывает нефть' },
+    { id:'tnk',    name:'Танкер',              icon:'🚢', price:1000000,     cap:25, mult:1.30, perUnit:100, unitLabel:'нефти/с',          desc:'Мощная добыча нефти' },
+    { id:'pipe',   name:'Инфраструктура',      icon:'🛠️', price:300000,      cap:20, mult:1.30, perUnit:2,   unitLabel:'% ко всему бизнесу', desc:'Ускоряет весь бизнес на 2%' },
+    { id:'chem',   name:'Химзавод',            icon:'🧪', price:2000000,     cap:30, mult:1.30, perUnit:2,   unitLabel:'бензин → ₽/с',     desc:'Продаёт бензин по 100 ₽/ед.' },
+    { id:'export', name:'Экспортный терминал', icon:'🛳️', price:10000000,    cap:20, mult:1.35, perUnit:1,   unitLabel:'нефть → $/с',      desc:'Продаёт нефть по $3/ед.' },
+    { id:'space',  name:'Космодром',           icon:'🚀', price:50000000000, cap:1,  mult:1.00, perUnit:0,   unitLabel:'',                 desc:'Разблокирует космические миссии' }
+];
+
+// ================= ЛЮКС =================
+const luxData = [
+    { id: 'car',       cat: 'transport', name: 'Премиум-автомобиль', icon: '🚗', price: 800000 },
+    { id: 'yacht',     cat: 'transport', name: 'Яхта',               icon: '🛥️', price: 50000000 },
+    { id: 'heli',      cat: 'transport', name: 'Вертолёт',           icon: '🚁', price: 200000000 },
+    { id: 'jet',       cat: 'transport', name: 'Частный самолёт',    icon: '✈️', price: 1000000000 },
+    { id: 'flat',      cat: 'estate',    name: 'Квартира',           icon: '🏢', price: 5000000 },
+    { id: 'mansion',   cat: 'estate',    name: 'Особняк',            icon: '🏰', price: 20000000 },
+    { id: 'penthouse', cat: 'estate',    name: 'Пентхаус',           icon: '🌆', price: 100000000 },
+    { id: 'villa',     cat: 'estate',    name: 'Дача у моря',        icon: '🏡', price: 500000000 },
+    { id: 'castle',    cat: 'estate',    name: 'Замок',              icon: '🏯', price: 2000000000 },
+    { id: 'sub',       cat: 'exotic',    name: 'Подводная лодка',    icon: '🛳️', price: 500000000 },
+    { id: 'spaceship', cat: 'exotic',    name: 'Космический корабль',icon: '🚀', price: 1000000000 },
+    { id: 'island',    cat: 'exotic',    name: 'Частный остров',     icon: '🏝️', price: 5000000000 },
+    { id: 'watch',     cat: 'luxury',    name: 'Швейцарские часы',   icon: '⌚', price: 1000000 },
+    { id: 'painting',  cat: 'luxury',    name: 'Картина мастера',    icon: '🎨', price: 50000000 },
+    { id: 'diamond',   cat: 'luxury',    name: 'Бриллиант',          icon: '💎', price: 500000000 },
+    { id: 'crown',     cat: 'luxury',    name: 'Золотая корона',     icon: '👑', price: 10000000000 }
+];
+
+const luxCategories = {
+    transport: '🚗 Транспорт',
+    estate: '🏠 Недвижимость',
+    exotic: '🏝️ Экзотика',
+    luxury: '💎 Роскошь'
+};
+
+function getLuxBonus() { return 1 + state.lux.length * 0.02; }
+
+// ================= СОСТОЯНИЕ =================
+var state = {
+    m: 1000, o: 100, g: 0, btc: 0, s: 0, dr: 1, total_earned: 0,
+    biz: {ref:0, gas:0, plt:0, tnk:0, space:0, pipe:0, chem:0, export:0},
+    lux: [], q_done: [],
+    last_click_time: 0,
+    boost_active: false, boost_end: 0,
+    items: { gold_drill: 0, oil_tank: 0, crypto_rig: 0, stock_tips: 0, uranium_equipment: 0 },
+    usd: 0, space_oil: 0, last_mission_time: 0, rockets: 0,
+    used_promos: [],
+    last_free_spin: 0,
+    uranium: 0, uranium_drill: 1,
+    uranium_items: { auto_extractor: 0, enrichment_plant: 0, radiation_shield: 0 }
+};
+
+// ================= СОХРАНЕНИЕ =================
+function loadGame() {
+    try {
+        const sdkId = PkbSDK_.getPlayerId();
+        if (sdkId) playerId = sdkId;
+        else {
+            const savedId = localStorage.getItem('pkb_player_id');
+            playerId = savedId || 'ИГРОК_' + Math.random().toString(36).substr(2, 8).toUpperCase();
+            localStorage.setItem('pkb_player_id', playerId);
+        }
+        const saved = PkbSDK_.load('oil_magnat_save');
+        if (saved) {
+            for (let key in saved) {
+                if (typeof saved[key] === 'object' && saved[key] !== null && !Array.isArray(saved[key])) {
+                    if (!state[key]) state[key] = {};
+                    for (let subkey in saved[key]) {
+                        if (state[key] !== undefined) state[key][subkey] = saved[key][subkey];
+                    }
+                } else {
+                    state[key] = saved[key];
+                }
+            }
+        }
+        // Миграция старых id люкса
+        if (state.lux && state.lux.length > 0) {
+            const idMap = { c: 'car', h: 'mansion', r: 'spaceship', i: 'villa', island: 'island' };
+            state.lux = state.lux.map(id => idMap[id] || id).filter((v, i, a) => a.indexOf(v) === i);
+        }
+        if (!state.biz) state.biz = {};
+        if (state.biz.pipe === undefined) state.biz.pipe = 0;
+        if (state.biz.chem === undefined) state.biz.chem = 0;
+        if (state.biz.export === undefined) state.biz.export = 0;
+        updatePlayerIdDisplay();
+    } catch (e) { console.error(e); }
+}
+function saveGame() { try { PkbSDK_.save('oil_magnat_save', state); return true; } catch (e) { return false; } }
+function saveWithDelay() {
+    if (saveTimeout) clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => { saveGame(); saveTimeout = null; }, SAVE_DELAY);
+}
+function updatePlayerIdDisplay() { const d = document.getElementById('player-id'); if (d) d.innerText = playerId; }
+function copyPlayerId() { navigator.clipboard.writeText(playerId).then(() => showGameNotification('✅ ID скопирован', 'success')).catch(() => {}); }
+
+// ================= УВЕДОМЛЕНИЯ =================
+function showGameNotification(message, type) {
+    type = type || 'success';
+    document.querySelectorAll('.game-notification').forEach(n => n.remove());
+    const n = document.createElement('div');
+    n.className = 'game-notification ' + type;
+    n.textContent = message;
+    document.body.appendChild(n);
+    setTimeout(() => { if (n.parentNode) n.remove(); }, 3000);
+}
+
+// ================= ЦЕНЫ =================
+function getOilSellPrice() {
+    let p = pOil;
+    if (state.items.stock_tips > 0) p *= (1 + state.items.stock_tips * itemsData[3].bonus);
+    return Math.floor(p);
+}
+function getGasSellPrice() {
+    let p = pGas;
+    if (state.items.stock_tips > 0) p *= (1 + state.items.stock_tips * itemsData[3].bonus);
+    return Math.floor(p);
+}
+function getBtcBuyPrice() { return Math.floor(pBtc * 1.03); }
+function getBtcSellPrice() {
+    let p = pBtc * 0.97;
+    if (state.items.crypto_rig > 0) p *= (1 + state.items.crypto_rig * itemsData[2].bonus);
+    if (state.items.stock_tips > 0) p *= (1 + state.items.stock_tips * itemsData[3].bonus);
+    return Math.floor(p);
+}
+
+// ================= РЕКЛАМА =================
+async function showAdForRub() {
+    if (isPaused) return; isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
+    if (ok) { state.m += 15000; state.total_earned += 15000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +15 000 ₽', 'success'); saveWithDelay(); }
+    else showGameNotification('Реклама недоступна', 'error');
+}
+async function showAdForUSD() {
+    if (isPaused) return; isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
+    if (ok) { state.usd += 50; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +$50', 'success'); saveWithDelay(); }
+    else showGameNotification('Реклама недоступна', 'error');
+}
+async function showAdForOil() {
+    if (isPaused) return; isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
+    if (ok) { state.o += 1000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +1 000 нефти', 'success'); saveWithDelay(); }
+    else showGameNotification('Реклама недоступна', 'error');
+}
+async function showAdForBTC() {
+    if (isPaused) return;
+    const now = Date.now();
+    if (now - lastBtcAdTime < BTC_AD_COOLDOWN) {
+        const sec = Math.floor((BTC_AD_COOLDOWN - (now - lastBtcAdTime)) / 1000);
+        showGameNotification('⏳ ' + Math.floor(sec/60) + ':' + (sec%60).toString().padStart(2,'0'), 'error');
+        return;
+    }
+    isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
+    if (ok) {
+        state.btc += 1; lastBtcAdTime = now;
+        update(); updateBtcAdTimer(); playSound(1000, 'sine', 0.5);
+        showGameNotification('✅ +1 BTC', 'success'); saveWithDelay();
+    } else showGameNotification('Реклама недоступна', 'error');
+}
+function updateBtcAdTimer() {
+    const now = Date.now();
+    const left = lastBtcAdTime + BTC_AD_COOLDOWN - now;
+    const el = document.getElementById('btc-ad-timer');
+    const btn = document.getElementById('btc-ad-btn');
+    if (!el || !btn) return;
+    if (left > 0) {
+        const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+        el.innerHTML = '⏳ ' + m + ':' + s.toString().padStart(2,'0');
+        btn.disabled = true; btn.style.opacity = '0.5';
+    } else { el.innerHTML = ''; btn.disabled = false; btn.style.opacity = '1'; }
+}
+
+// ================= СЛАЙДЕР =================
+function openOilSlider(action) {
+    if (action === 'sell') {
+        if (state.o <= 0) { showGameNotification('Нет нефти!', 'error'); return; }
+        const sp = getOilSellPrice();
+        currentSliderType = 'oil'; currentSliderAction = 'sell'; currentSliderPrice = sp;
+        document.getElementById('slider-icon').innerHTML = '🛢️';
+        document.getElementById('slider-title').innerHTML = 'Продажа нефти (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-min').innerHTML = '0';
+        document.getElementById('slider-max').innerHTML = Math.floor(state.o).toLocaleString('ru-RU');
+        const s = document.getElementById('slider');
+        s.min = 0; s.max = Math.floor(state.o); s.value = Math.min(100, Math.floor(state.o / 2)); s.step = 1;
+        updateSliderDisplay();
+        document.getElementById('slider-popup').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    }
+}
+function openGasSlider(action) {
+    if (action === 'sell') {
+        if (state.g <= 0) { showGameNotification('Нет бензина!', 'error'); return; }
+        const sp = getGasSellPrice();
+        currentSliderType = 'gas'; currentSliderAction = 'sell'; currentSliderPrice = sp;
+        document.getElementById('slider-icon').innerHTML = '⛽';
+        document.getElementById('slider-title').innerHTML = 'Продажа бензина (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-min').innerHTML = '0';
+        document.getElementById('slider-max').innerHTML = Math.floor(state.g).toLocaleString('ru-RU');
+        const s = document.getElementById('slider');
+        s.min = 0; s.max = Math.floor(state.g); s.value = Math.min(100, Math.floor(state.g / 2)); s.step = 1;
+        updateSliderDisplay();
+        document.getElementById('slider-popup').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    }
+}
+function openBtcSlider(action) {
+    if (action === 'buy') {
+        const bp = getBtcBuyPrice();
+        const maxBtc = Math.floor(state.m / bp);
+        if (maxBtc <= 0) { showGameNotification('Недостаточно рублей!', 'error'); return; }
+        currentSliderType = 'btc'; currentSliderAction = 'buy'; currentSliderPrice = bp;
+        document.getElementById('slider-icon').innerHTML = '₿';
+        document.getElementById('slider-title').innerHTML = 'Покупка BTC (по ' + bp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-min').innerHTML = '0';
+        document.getElementById('slider-max').innerHTML = maxBtc.toLocaleString('ru-RU');
+        const s = document.getElementById('slider');
+        s.min = 0; s.max = maxBtc; s.value = Math.min(1, maxBtc); s.step = 1;
+        updateSliderDisplay();
+        document.getElementById('slider-popup').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    } else if (action === 'sell') {
+        if (state.btc <= 0) { showGameNotification('Нет BTC!', 'error'); return; }
+        const sp = getBtcSellPrice();
+        currentSliderType = 'btc'; currentSliderAction = 'sell'; currentSliderPrice = sp;
+        document.getElementById('slider-icon').innerHTML = '₿';
+        document.getElementById('slider-title').innerHTML = 'Продажа BTC (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-min').innerHTML = '0';
+        document.getElementById('slider-max').innerHTML = state.btc.toFixed(3);
+        const s = document.getElementById('slider');
+        s.min = 0; s.max = state.btc; s.value = Math.min(1, state.btc); s.step = 0.001;
+        updateSliderDisplay();
+        document.getElementById('slider-popup').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    }
+}
+function updateSliderDisplay() {
+    const s = document.getElementById('slider');
+    const amount = parseFloat(s.value);
+    const total = amount * currentSliderPrice;
+    const isBtcSell = currentSliderType === 'btc' && currentSliderAction === 'sell';
+    document.getElementById('slider-amount').innerHTML = isBtcSell ? amount.toFixed(3) : Math.floor(amount).toLocaleString('ru-RU');
+    document.getElementById('slider-total').innerHTML = 'Итого: ' + Math.floor(total).toLocaleString('ru-RU') + ' ₽';
+}
+function confirmSlider() {
+    const amount = parseFloat(document.getElementById('slider').value);
+    if (amount <= 0) { showGameNotification('Выберите количество!', 'error'); return; }
+    if (currentSliderType === 'oil' && currentSliderAction === 'sell') {
+        const a = Math.floor(amount);
+        if (state.o >= a) {
+            const gain = Math.floor(a * currentSliderPrice);
+            state.o -= a; state.m += gain; state.total_earned += gain;
+            playSound(300, 'sine', 0.2);
+            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' нефти за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+            saveWithDelay();
+        }
+    } else if (currentSliderType === 'gas' && currentSliderAction === 'sell') {
+        const a = Math.floor(amount);
+        if (state.g >= a) {
+            const gain = Math.floor(a * currentSliderPrice);
+            state.g -= a; state.m += gain; state.total_earned += gain;
+            playSound(400, 'sine', 0.15);
+            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' бензина за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+            saveWithDelay();
+        }
+    } else if (currentSliderType === 'btc') {
+        if (currentSliderAction === 'buy') {
+            const a = Math.floor(amount);
+            const cost = Math.floor(a * currentSliderPrice);
+            if (state.m >= cost) {
+                state.m -= cost; state.btc += a;
+                playSound(600, 'sine', 0.1);
+                showGameNotification('Куплено ' + a + ' BTC за ' + cost.toLocaleString('ru-RU') + ' ₽', 'success');
+                saveWithDelay();
+            }
+        } else if (currentSliderAction === 'sell') {
+            if (state.btc >= amount) {
+                const gain = Math.floor(amount * currentSliderPrice);
+                state.btc -= amount; state.m += gain; state.total_earned += gain;
+                playSound(700, 'sine', 0.1);
+                showGameNotification('Продано ' + amount.toFixed(3) + ' BTC за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+                saveWithDelay();
+            }
+        }
+    }
+    closeSlider(); update();
+}
+function closeSlider() {
+    document.getElementById('slider-popup').style.display = 'none';
+    document.getElementById('overlay').style.display = 'none';
+    currentSliderType = null; currentSliderAction = null;
+}
+
+// ================= ДАННЫЕ =================
+const uraniumItemsData = [
+    { id: 'auto_extractor', name: 'Авто-экстрактор', icon: '⚙️', basePrice: 50000, priceMult: 1.5, max: 10, bonus: 0.5 },
+    { id: 'enrichment_plant', name: 'Обогатительная фабрика', icon: '🏭', basePrice: 200000, priceMult: 1.5, max: 10, bonus: 0.2 },
+    { id: 'radiation_shield', name: 'Радиационная защита', icon: '🛡️', basePrice: 1000000, priceMult: 1.5, max: 10, bonus: 0.3 }
+];
+
+const promo_codes = {
+    "OILMAGNAT2024": { rub: 10000, usd: 5, oil: 500 },
+    "BLACKGOLD100": { rub: 25000, usd: 3, oil: 1000 },
+    "SPACEOIL50": { rub: 5000, usd: 2, oil: 2000 },
+    "START1000": { rub: 1000, usd: 1, oil: 100 },
+    "CRYPTOBOSS": { rub: 15000, usd: 7, oil: 300 }
+};
+
+const wheel_prizes = [
+    { type: 'oil', amount: 500, icon: '🛢️', color: '#ffcc00', text: '500 нефти' },
+    { type: 'oil', amount: 1000, icon: '🛢️', color: '#00ff88', text: '1000 нефти' },
+    { type: 'oil', amount: 2000, icon: '🛢️', color: '#ff3366', text: '2000 нефти' },
+    { type: 'usd', amount: 5, icon: '💵', color: '#00cc00', text: '$5' },
+    { type: 'uranium', amount: 50, icon: '☢️', color: '#ff9966', text: '50 урана' },
+    { type: 'uranium', amount: 100, icon: '☢️', color: '#39ff14', text: '100 урана' },
+    { type: 'usd', amount: 10, icon: '💎', color: '#0099ff', text: '$10' },
+    { type: 'btc', amount: 0.5, icon: '₿', color: '#cc00ff', text: '0.5 BTC' }
+];
+
+const quests = [
+    { id: 'q1', name: 'Начало пути', goal: 5000, prize: 1000 },
+    { id: 'q2', name: 'Нефтяник', goal: 1000, prize: 5000 },
+    { id: 'q3', name: 'Бизнесмен', goal: 5, prize: 20000 },
+    { id: 'q4', name: 'Миллионер', goal: 1000000, prize: 100000 }
+];
+
+const itemsData = [
+    { id: 'gold_drill', name: 'Золотой бур', icon: '⚙️', basePrice: 50000, priceMult: 1.6, max: 15, bonus: 3, desc: '+3 нефти за клик' },
+    { id: 'oil_tank', name: 'Нефтяной танк', icon: '🛢️', basePrice: 150000, priceMult: 1.5, max: 20, bonus: 0.05, desc: '+5% к добыче нефти' },
+    { id: 'crypto_rig', name: 'Крипто-ферма', icon: '💻', basePrice: 300000, priceMult: 1.5, max: 20, bonus: 0.03, desc: '+3% к продаже BTC' },
+    { id: 'stock_tips', name: 'Биржевые советы', icon: '📈', basePrice: 1000000, priceMult: 1.7, max: 10, bonus: 0.05, desc: '+5% к ценам биржи' },
+    { id: 'uranium_equipment', name: 'Урановое оборудование', icon: '☢️', basePrice: 100000000, priceMult: 1, max: 1, bonus: 1, price_currency: 'usd', desc: 'Открывает урановый рудник' }
+];
+
+let pOil = 15, pBtc = 40000, pGas = 15;
+let hOil = [15,16,14,15,17], hBtc = [40000, 41000, 39500, 40200, 42000];
+
+const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+function playSound(freq, type, dur) {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+}
+
+// ================= УРАН =================
+function switchToUranClicker() {
+    if (state.items.uranium_equipment > 0) {
+        currentClicker = 'uran'; nav('uran', null); updateUranDisplay();
+    } else showGameNotification('Купите урановое оборудование за $100 млн!', 'error');
+}
+function switchToOilClicker() { currentClicker = 'oil'; nav('mining', document.querySelectorAll('.n-item')[0]); }
+
+function renderUranItems() {
+    let html = '';
+    uraniumItemsData.forEach(item => {
+        const owned = state.uranium_items[item.id] || 0;
+        const atMax = owned >= item.max;
+        const cost = Math.floor(item.basePrice * Math.pow(item.priceMult, owned));
+        const canBuy = !atMax && state.usd >= cost;
+        html += '<div class="item-card" style="border-color: var(--uran);">' +
+            '<div class="item-icon">' + item.icon + '</div>' +
+            '<div class="item-name">' + item.name + '</div>' +
+            '<div class="item-price">' + (atMax ? 'МАКС' : cost.toLocaleString('ru-RU') + ' $') + '</div>' +
+            '<div class="item-owned">' + owned + '/' + item.max + '</div>' +
+            '<button class="btn-main" style="margin-top:4px;padding:5px 8px;font-size:10px;background:var(--uran);color:black;" ' +
+            'onclick="buyUraniumItem(\'' + item.id + '\')"' + (canBuy ? '' : ' disabled') + '>' +
+            (atMax ? 'МАКСИМУМ' : 'КУПИТЬ') + '</button></div>';
+    });
+    document.getElementById('uran-items-container').innerHTML = html;
+}
+function buyUraniumItem(itemId) {
+    const item = uraniumItemsData.find(x => x.id === itemId);
+    if (!item) return;
+    const owned = state.uranium_items[itemId] || 0;
+    if (owned >= item.max) { showGameNotification('❌ Максимум!', 'error'); return; }
+    const cost = Math.floor(item.basePrice * Math.pow(item.priceMult, owned));
+    if (state.usd >= cost) {
+        state.usd -= cost; state.uranium_items[itemId] = owned + 1;
+        playSound(600, 'sine', 0.2);
+        updateUranDisplay(); renderUranItems();
+        showGameNotification('✅ Куплено', 'success');
+        saveWithDelay();
+    } else showGameNotification('❌ Недостаточно $!', 'error');
+}
+function updateUranDisplay() {
+    if (!document.getElementById('uran-val')) return;
+    document.getElementById('uran-val').innerText = Math.floor(state.uranium).toLocaleString('ru-RU');
+    document.getElementById('uran-level-val').innerText = state.uranium_drill;
+    let price = 2000;
+    if (state.uranium_items.enrichment_plant > 0) price = Math.floor(price * (1 + 0.2 * state.uranium_items.enrichment_plant));
+    document.getElementById('uran-price-val').innerText = price.toLocaleString('ru-RU');
+    const btn = document.getElementById('btn-uran-upg-val');
+    const info = document.getElementById('uran-dr-info');
+    if (state.uranium_drill >= URAN_DRILL_MAX) {
+        info.innerText = 'МАКСИМУМ'; btn.innerText = 'МАКС'; btn.disabled = true;
+    } else {
+        const cost = Math.floor(20000 * Math.pow(1.8, state.uranium_drill - 1));
+        info.innerText = 'Уровень ' + state.uranium_drill + '/' + URAN_DRILL_MAX;
+        btn.innerText = cost.toLocaleString('ru-RU') + ' $';
+        btn.disabled = state.usd < cost;
+    }
+}
+function buyUranUpgrade() {
+    if (state.uranium_drill >= URAN_DRILL_MAX) return;
+    const cost = Math.floor(20000 * Math.pow(1.8, state.uranium_drill - 1));
+    if (state.usd >= cost) {
+        state.usd -= cost; state.uranium_drill++;
+        playSound(600, 'sine', 0.2);
+        updateUranDisplay(); update(); saveWithDelay();
+    }
+}
+function sellUranAll() {
+    let price = 2000;
+    if (state.uranium_items.enrichment_plant > 0) price = Math.floor(price * (1 + 0.2 * state.uranium_items.enrichment_plant));
+    const gain = state.uranium * price;
+    if (gain <= 0) { showGameNotification('Нечего продавать', 'error'); return; }
+    state.usd += gain; state.uranium = 0;
+    playSound(300, 'sine', 0.2);
+    updateUranDisplay(); update(); saveWithDelay();
+}
+
+// ================= КОЛЕСО (ИСПРАВЛЕННОЕ) =================
+function sectorPolygon(a, b) {
+    const r = 50;
+    const pts = ['50% 50%'];
+    const steps = Math.max(2, Math.ceil((b - a) / 8));
+    for (let i = 0; i <= steps; i++) {
+        const angle = a + (b - a) * i / steps;
+        const rad = angle * Math.PI / 180;
+        const x = 50 + r * Math.sin(rad);
+        const y = 50 - r * Math.cos(rad);
+        pts.push(x.toFixed(2) + '% ' + y.toFixed(2) + '%');
+    }
+    return 'polygon(' + pts.join(', ') + ')';
+}
+
+function renderWheel() {
+    const wheel = document.getElementById('wheel');
+    const wPrizes = document.getElementById('wheel-prizes');
+    if (!wheel || !wPrizes) return;
+    wheel.innerHTML = ''; wPrizes.innerHTML = '';
+
+    const N = wheel_prizes.length;
+    const segAngle = 360 / N;
+
+    wheel_prizes.forEach((p, i) => {
+        const a = i * segAngle;
+        const b = (i + 1) * segAngle;
+
+        // Фон сектора
+        const seg = document.createElement('div');
+        seg.className = 'wheel-segment';
+        seg.style.background = p.color;
+        seg.style.clipPath = sectorPolygon(a, b);
+        wheel.appendChild(seg);
+
+        // Метка (отдельный элемент поверх, не обрезается clip-path)
+        const midAngle = (a + b) / 2;
+        const rad = midAngle * Math.PI / 180;
+        const labelX = 50 + 58 * Math.sin(rad);
+        const labelY = 50 - 58 * Math.cos(rad);
+
+        const label = document.createElement('div');
+        label.className = 'wheel-label';
+        label.style.left = labelX + '%';
+        label.style.top = labelY + '%';
+        label.style.transform = 'translate(-50%, -50%) rotate(' + midAngle + 'deg)';
+        label.innerHTML = '<div class="wl-icon">' + p.icon + '</div><div class="wl-text">' + p.text + '</div>';
+        wheel.appendChild(label);
+
+        // Карточка в списке призов
+        const card = document.createElement('div');
+        card.style.cssText = 'background:' + p.color + ';padding:4px;border-radius:6px;text-align:center;color:#000;font-size:8px;font-weight:bold;';
+        card.innerHTML = p.icon + ' ' + p.text;
+        wPrizes.appendChild(card);
+    });
+
+    updateWheelTimer();
+}
+
+function updateWheelTimer() {
+    const now = Date.now();
+    const left = Math.max(0, (state.last_free_spin || 0) + 24*60*60*1000 - now);
+    const h = Math.floor(left / (1000*60*60));
+    const m = Math.floor((left % (1000*60*60)) / (1000*60));
+    const s = Math.floor((left % (1000*60)) / 1000);
+    const str = h.toString().padStart(2,'0') + ':' + m.toString().padStart(2,'0') + ':' + s.toString().padStart(2,'0');
+    const timerEl = document.getElementById('free-spin-timer');
+    if (timerEl) timerEl.textContent = str;
+    const freeBtn = document.getElementById('free-spin-btn');
+    if (freeBtn) { freeBtn.disabled = left > 0; freeBtn.textContent = left > 0 ? '🎁 БЕСПЛАТНЫЙ СПИН (' + str + ')' : '🎁 БЕСПЛАТНЫЙ СПИН'; }
+}
+
+async function spinWheel(type) {
+    if (isPaused) return;
+    if (type === 'free') {
+        const now = Date.now();
+        if (now - (state.last_free_spin || 0) < 24*60*60*1000) {
+            showGameNotification('Спин раз в 24 часа!', 'error');
+            return;
+        }
+        state.last_free_spin = now;
+        performSpin();
+        saveWithDelay();
+    } else if (type === 'ad') {
+        const btn = document.getElementById('ad-spin-btn');
+        if (btn) { btn.disabled = true; btn.textContent = '📺 ЗАГРУЗКА...'; }
+        isPaused = true;
+        const ok = await PkbSDK_.showRewardedAd();
+        isPaused = false;
+        if (btn) { btn.disabled = false; btn.textContent = '📺 СПИН ЗА РЕКЛАМУ'; }
+        if (ok) { performSpin(); saveWithDelay(); }
+        else showGameNotification('Реклама недоступна', 'error');
+    }
+}
+
+function performSpin() {
+    const wheel = document.getElementById('wheel');
+    if (!wheel) return;
+    const freeBtn = document.getElementById('free-spin-btn');
+    const adBtn = document.getElementById('ad-spin-btn');
+    if (freeBtn) freeBtn.disabled = true;
+    if (adBtn) adBtn.disabled = true;
+
+    const N = wheel_prizes.length;
+    const segAngle = 360 / N;
+    const idx = Math.floor(Math.random() * N);
+    const prize = wheel_prizes[idx];
+
+    // Сектор idx при rotate(0) занимает [idx*segAngle, (idx+1)*segAngle] по часовой от 12ч.
+    // Центр сектора = idx*segAngle + segAngle/2.
+    // Хотим, чтобы центр оказался под стрелкой (0°) → колесо нужно повернуть на
+    // A = -(idx*segAngle + segAngle/2) (mod 360), плюс небольшой jitter.
+    const jitter = (Math.random() - 0.5) * segAngle * 0.5;
+    const targetAngleRaw = -(idx * segAngle + segAngle / 2) + jitter;
+    const targetAngle = ((targetAngleRaw % 360) + 360) % 360;
+
+    const currentRotation = parseFloat((wheel.style.transform || '').replace('rotate(','').replace('deg)','')) || 0;
+    const currentMod = ((currentRotation % 360) + 360) % 360;
+
+    let diff = targetAngle - currentMod;
+    if (diff < 0) diff += 360;
+
+    const spins = 6;
+    const finalRotation = currentRotation + 360 * spins + diff;
+
+    wheel.style.transition = 'transform 4.2s cubic-bezier(0.15, 0.9, 0.25, 1)';
+    wheel.style.transform = 'rotate(' + finalRotation + 'deg)';
+
+    playSound(300, 'sawtooth', 3);
+
+    setTimeout(() => {
+        showPrize(prize);
+        setTimeout(() => {
+            // Сброс без визуального скачка (на эквивалентный угол)
+            const resetAngle = ((finalRotation % 360) + 360) % 360;
+            wheel.style.transition = 'none';
+            wheel.style.transform = 'rotate(' + resetAngle + 'deg)';
+            void wheel.offsetWidth;
+            setTimeout(() => {
+                wheel.style.transition = 'transform 4.2s cubic-bezier(0.15, 0.9, 0.25, 1)';
+            }, 30);
+            updateWheelTimer();
+        }, 2200);
+    }, 4200);
+}
+
+function showPrize(prize) {
+    const popup = document.getElementById('prize-popup');
+    const overlay = document.getElementById('overlay');
+    document.getElementById('prize-icon').textContent = prize.icon;
+    document.getElementById('prize-title').textContent = 'ВЫ ВЫИГРАЛИ!';
+    document.getElementById('prize-icon').style.color = prize.color;
+
+    let text = '';
+    if (prize.type === 'oil') { state.o += prize.amount; text = '+' + prize.amount.toLocaleString('ru-RU') + ' нефти'; }
+    else if (prize.type === 'uranium') { state.uranium += prize.amount; text = '+' + prize.amount.toLocaleString('ru-RU') + ' урана'; }
+    else if (prize.type === 'usd') { state.usd += prize.amount; text = '+$' + prize.amount; }
+    else if (prize.type === 'btc') { state.btc += prize.amount; text = '+' + prize.amount + ' BTC'; }
+
+    document.getElementById('prize-amount').textContent = text;
+    popup.style.display = 'block'; overlay.style.display = 'block';
+    playSound(800, 'sine', 0.5);
+    update(); saveWithDelay();
+}
+
+function closePrizePopup() {
+    document.getElementById('prize-popup').style.display = 'none';
+    document.getElementById('overlay').style.display = 'none';
+    setTimeout(() => {
+        const ad = document.getElementById('ad-spin-btn');
+        if (ad) { ad.disabled = false; ad.textContent = '📺 СПИН ЗА РЕКЛАМУ'; }
+        updateWheelTimer();
+    }, 100);
+}
+
+// ================= СОБЫТИЯ =================
+function canTriggerEvents() { return Math.min(Math.floor((state.total_earned || 0) / 100000), 5) >= 3; }
+
+function triggerRandomEvent() {
+    if (!canTriggerEvents() || Math.random() > 0.02) return;
+    const events = [
+        { type: 'sheikh', title: '👳 ШЕЙХ ПРЕДЛАГАЕТ', msg: 'Шейх хочет купить 1 баррель нефти за $75', can: () => state.o >= 1, act: () => { if(state.o>=1){state.o-=1;state.usd+=75;showGameNotification('+$75 за нефть','success');saveWithDelay();} } },
+        { type: 'leak', title: '🛢️ УТЕЧКА', msg: 'Потеряно 10% нефти', can: () => state.o >= 100, act: () => { const lost=Math.floor(state.o*0.1); state.o-=lost; showGameNotification('-' + lost.toLocaleString('ru-RU') + ' нефти','error'); saveWithDelay(); } },
+        { type: 'explosion', title: '💥 ВЗРЫВ', msg: 'Штраф: $500', can: () => state.usd >= 500, act: () => { state.usd-=500; showGameNotification('-$500 штраф','error'); saveWithDelay(); } },
+        { type: 'inspector', title: '👮 ИНСПЕКЦИЯ', msg: 'Штраф: $300', can: () => state.usd >= 300, act: () => { state.usd-=300; showGameNotification('-$300 штраф','error'); saveWithDelay(); } },
+        { type: 'bonus', title: '🎁 БОНУС', msg: '+10 000 ₽', can: () => true, act: () => { state.m+=10000; state.total_earned+=10000; showGameNotification('+10 000 ₽','success'); saveWithDelay(); }, single: true }
+    ];
+    const available = events.filter(e => e.can());
+    if (!available.length) return;
+    activeEvent = available[Math.floor(Math.random() * available.length)];
+    const popup = document.createElement('div');
+    popup.className = 'prize-popup';
+    popup.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);border:3px solid var(--gold);border-radius:16px;padding:20px;z-index:3000;text-align:center;max-width:90%;min-width:250px;color:white;';
+    popup.innerHTML =
+        '<div style="font-size:40px;margin-bottom:8px;">' + (activeEvent.type === 'sheikh' ? '👳' : activeEvent.type === 'leak' ? '🛢️' : activeEvent.type === 'explosion' ? '💥' : activeEvent.type === 'inspector' ? '👮' : '🎁') + '</div>' +
+        '<div style="font-size:18px;font-weight:bold;color:var(--gold);margin-bottom:6px;">' + activeEvent.title + '</div>' +
+        '<div style="font-size:14px;margin-bottom:12px;">' + activeEvent.msg + '</div>' +
+        '<button class="btn-main" onclick="acceptEvent()" style="width:100%;">ПРИНЯТЬ</button>' +
+        (!activeEvent.single ? '<button class="btn-main" onclick="watchAdForDecline()" style="width:100%;margin-top:6px;background:#444;">📺 ОТМЕНИТЬ ЗА РЕКЛАМУ</button>' : '');
+    document.body.appendChild(popup);
+    playSound(500, 'sawtooth', 0.3);
+}
+function acceptEvent() { if (activeEvent) { activeEvent.act(); closeEventPopup(); } }
+async function watchAdForDecline() {
+    isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd();
+    isPaused = false;
+    if (ok) { showGameNotification('📺 Штраф отменён!', 'success'); closeEventPopup(); }
+}
+function closeEventPopup() {
+    document.querySelectorAll('.prize-popup').forEach(el => el.remove());
+    activeEvent = null;
+}
+
+// ================= ИНИЦИАЛИЗАЦИЯ =================
+function hideLoadingScreen() {
+    const el = document.getElementById('loading-overlay');
+    if (el) { el.classList.add('hidden'); setTimeout(() => { el.style.display = 'none'; }, 500); }
+}
+async function initGame() {
+    await PkbSDK_.init();
+    loadGame();
+    updatePlayerIdDisplay();
+    renderWheel();
+    renderUranItems();
+    update();
+    hideLoadingScreen();
+    PkbSDK_.gameStarted();
+    showGameNotification('Добро пожаловать!', 'success');
+}
+
+// ================= НАВИГАЦИЯ =================
+function nav(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.n-item').forEach(n => n.classList.remove('active'));
+    const page = document.getElementById('p-' + id);
+    if (page) page.classList.add('active');
+    if (el) el.classList.add('active');
+    playSound(400, 'sine', 0.1);
+    if (id === 'fortune') { renderWheel(); updateWheelTimer(); }
+    if (id === 'uran') { renderUranItems(); updateUranDisplay(); }
+
+    const now = Date.now();
+    if (currentPage !== id && now - lastPageChange > 90000) {
+        PkbSDK_.showFullscreenAd().then(() => { lastPageChange = Date.now(); });
+        lastPageChange = now;
+    }
+    currentPage = id;
+}
+
+// ================= КЛИКИ =================
+let clickCooldown = false, rapidClicks = 0, cooldownTimer = null;
+
+document.getElementById('rig-btn').addEventListener('click', function(e) {
+    if (isPaused) return;
+    const now = Date.now();
+    if (now - state.last_click_time < 100) { showCooldownWarning(); return; }
+    rapidClicks++;
+    if (!cooldownTimer) cooldownTimer = setTimeout(() => { rapidClicks = 0; cooldownTimer = null; }, 1000);
+    if (rapidClicks > 10) { clickCooldown = true; showCooldownWarning(); setTimeout(() => { clickCooldown = false; }, 3000); return; }
+    if (clickCooldown) return;
+    state.last_click_time = now;
+    let oil = state.dr;
+    if (state.items.gold_drill > 0) oil += state.items.gold_drill * itemsData[0].bonus;
+    if (state.items.oil_tank > 0) oil *= (1 + state.items.oil_tank * itemsData[1].bonus);
+    if (state.boost_active) oil *= 2;
+    oil = Math.floor(oil);
+    state.o += oil;
+    createParticle(e.pageX, e.pageY, '+' + oil);
+    playSound(150, 'triangle', 0.1);
+    update(); saveWithDelay();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const uranBtn = document.getElementById('uran-rig-btn');
+    if (uranBtn) {
+        uranBtn.addEventListener('click', function(e) {
+            if (isPaused) return;
+            let u = state.uranium_drill;
+            if (state.uranium_items.auto_extractor > 0) u += state.uranium_items.auto_extractor * 0.5;
+            u = Math.floor(u);
+            state.uranium += u;
+            createParticle(e.pageX, e.pageY, '+' + u);
+            playSound(300, 'sine', 0.1);
+            updateUranDisplay(); update(); saveWithDelay();
+        });
+    }
+    document.getElementById('slider').addEventListener('input', updateSliderDisplay);
+});
+
+function showCooldownWarning() {
+    const ov = document.getElementById('cooldown-overlay');
+    if (ov) { ov.style.display = 'flex'; ov.textContent = '⏳'; setTimeout(() => { ov.style.display = 'none'; }, 500); }
+}
+function createParticle(x, y, txt) {
+    const p = document.createElement('div');
+    p.className = 'particle'; p.innerText = txt;
+    p.style.left = x + 'px'; p.style.top = (y - 40) + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 800);
+}
+
+// ================= ОБНОВЛЕНИЕ UI =================
+function update() {
+    document.getElementById('m-display').innerText = Math.floor(state.m).toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('o-val').innerText = Math.floor(state.o).toLocaleString('ru-RU');
+    document.getElementById('g-val').innerText = Math.floor(state.g).toLocaleString('ru-RU');
+    document.getElementById('b-val').innerText = state.btc.toFixed(3);
+    document.getElementById('s-val').innerText = Math.floor(state.s).toLocaleString('ru-RU');
+    document.getElementById('bank-val').innerText = Math.floor(state.s).toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('usd-val').innerText = state.usd.toLocaleString('ru-RU');
+    document.getElementById('usd-balance').innerText = '$' + state.usd.toLocaleString('ru-RU');
+    document.getElementById('usd-rate').innerText = usdRate.toFixed(0) + ' ₽';
+
+    // Биржа
+    const oP = document.getElementById('o-price'); if (oP) oP.innerText = Math.floor(pOil) + ' ₽';
+    const oS = document.getElementById('o-sell-price'); if (oS) oS.innerText = getOilSellPrice().toLocaleString('ru-RU') + ' ₽';
+    const gP = document.getElementById('g-price'); if (gP) gP.innerText = Math.floor(pGas) + ' ₽';
+    const gS = document.getElementById('g-sell-price'); if (gS) gS.innerText = getGasSellPrice().toLocaleString('ru-RU') + ' ₽';
+    const bP = document.getElementById('b-price'); if (bP) bP.innerText = Math.floor(pBtc).toLocaleString('ru-RU') + ' ₽';
+    const bB = document.getElementById('b-buy-price'); if (bB) bB.innerText = getBtcBuyPrice().toLocaleString('ru-RU') + ' ₽';
+    const bS = document.getElementById('b-sell-price'); if (bS) bS.innerText = getBtcSellPrice().toLocaleString('ru-RU') + ' ₽';
+
+    // Банк
+    const bankRate = getBankRate(state.s);
+    const bankRateEl = document.getElementById('bank-rate');
+    const bankGainEl = document.getElementById('bank-gain');
+    if (bankRateEl) bankRateEl.innerText = (bankRate * 100).toFixed(1) + '%';
+    if (bankGainEl) bankGainEl.innerText = Math.floor(state.s * bankRate).toLocaleString('ru-RU') + ' ₽';
+
+    // Бур
+    const drInfo = document.getElementById('dr-info');
+    const drBtn = document.getElementById('btn-upg-val');
+    if (state.dr >= DRILL_MAX) {
+        drInfo.innerText = 'МАКСИМУМ'; drBtn.innerText = 'МАКС'; drBtn.disabled = true;
+    } else {
+        const dc = getDrillCost(state.dr);
+        drInfo.innerText = 'Уровень ' + state.dr + '/' + DRILL_MAX;
+        drBtn.innerText = dc.toLocaleString('ru-RU') + ' ₽';
+        drBtn.disabled = state.m < dc;
+    }
+
+    // Ранг и люкс в профиле
+    const ranks = ["НОВИЧОК","РАБОТЯГА","МАСТЕР","ДИРЕКТОР","МАГНАТ","ОЛИГАРХ"];
+    const rIdx = Math.min(Math.floor(state.total_earned / 100000), 5);
+    const nextGoal = (rIdx + 1) * 100000;
+    document.getElementById('rank-name').innerText = ranks[rIdx];
+    document.getElementById('prof-rank').innerText = ranks[rIdx];
+    document.getElementById('exp-f').style.width = Math.min(100, (state.total_earned % 100000) / 1000) + '%';
+    document.getElementById('exp-t').innerText = Math.max(0, nextGoal - state.total_earned).toLocaleString('ru-RU');
+    const profLux = document.getElementById('prof-lux');
+    if (profLux) profLux.innerText = state.lux.length + '/' + luxData.length;
+    const profLuxB = document.getElementById('prof-lux-bonus');
+    if (profLuxB) profLuxB.innerText = '+' + (state.lux.length * 2) + '%';
+
+    renderBiz(); renderQuests(); renderItems(); renderLux(); renderSpace();
+    updateBoostDisplay();
+    updateWheelTimer(); updateUranDisplay(); updateBtcAdTimer();
+
+    const uBtn = document.getElementById('uran-switch-btn');
+    if (uBtn) {
+        if (state.items.uranium_equipment > 0) {
+            uBtn.classList.remove('disabled'); uBtn.style.pointerEvents = 'auto'; uBtn.style.opacity = '1';
+        } else {
+            uBtn.classList.add('disabled'); uBtn.style.pointerEvents = 'none'; uBtn.style.opacity = '0.5';
+        }
+    }
+}
+
+function renderQuests() {
+    let html = '';
+    quests.forEach(q => {
+        const current = (q.id === 'q1' || q.id === 'q4') ? state.total_earned : (q.id === 'q2' ? state.o : (state.biz.ref || 0));
+        const done = state.q_done.includes(q.id);
+        if (!done && current >= q.goal) { state.q_done.push(q.id); state.m += q.prize; playSound(800, 'sine', 0.5); saveWithDelay(); }
+        html += '<div class="quest-card' + (done ? ' done' : '') + '">' +
+            '<div class="flex"><b>' + q.name + '</b> <span>' + (done ? '✅' : '') + '</span></div>' +
+            '<small>' + Math.min(current, q.goal).toLocaleString('ru-RU') + ' / ' + q.goal.toLocaleString('ru-RU') + '</small></div>';
+    });
+    document.getElementById('quest-container').innerHTML = html;
+}
+
+function renderItems() {
+    let html = '';
+    itemsData.forEach(item => {
+        const owned = state.items[item.id] || 0;
+        const atMax = owned >= item.max;
+        const cost = Math.floor(item.basePrice * Math.pow(item.priceMult, owned));
+        const currency = item.price_currency === 'usd' ? '$' : '₽';
+        const balance = item.price_currency === 'usd' ? state.usd : state.m;
+        const canBuy = !atMax && balance >= cost;
+        html += '<div class="item-card">' +
+            '<div class="item-icon">' + item.icon + '</div>' +
+            '<div class="item-name">' + item.name + '</div>' +
+            '<div class="item-desc">' + item.desc + '</div>' +
+            '<div class="item-price">' + (atMax ? '—' : cost.toLocaleString('ru-RU') + ' ' + currency) + '</div>' +
+            '<div class="item-owned">' + owned + '/' + item.max + '</div>' +
+            '<button class="btn-main" style="margin-top:4px;padding:5px 8px;font-size:10px;" ' +
+            'onclick="buyItem(\'' + item.id + '\')"' + (canBuy ? '' : ' disabled') + '>' +
+            (atMax ? 'МАКСИМУМ' : 'КУПИТЬ') + '</button></div>';
+    });
+    document.getElementById('items-container').innerHTML = html;
+}
+function buyItem(id) {
+    const item = itemsData.find(x => x.id === id);
+    if (!item) return;
+    const owned = state.items[id] || 0;
+    if (owned >= item.max) { showGameNotification('❌ Достигнут максимум!', 'error'); return; }
+    const cost = Math.floor(item.basePrice * Math.pow(item.priceMult, owned));
+    const currency = item.price_currency || 'rub';
+    const balance = currency === 'usd' ? state.usd : state.m;
+    if (balance >= cost) {
+        if (currency === 'usd') state.usd -= cost; else state.m -= cost;
+        state.items[id] = owned + 1;
+        playSound(600, 'sine', 0.2);
+        if (id === 'uranium_equipment') showGameNotification('☢️ Урановый рудник доступен!', 'success');
+        update(); saveWithDelay();
+    } else showGameNotification('❌ Недостаточно средств!', 'error');
+}
+
+// ================= БИЗНЕСЫ =================
+function bizMilestoneMult(id) {
+    const cnt = state.biz[id] || 0;
+    return 1 + Math.floor(cnt / 10) * 0.25;
+}
+function renderBiz() {
+    let h = '';
+    bizConfig.forEach(b => {
+        const cnt = state.biz[b.id] || 0;
+        const atCap = cnt >= b.cap;
+        const cost = Math.floor(b.price * Math.pow(b.mult, cnt));
+        const milestone = Math.floor(cnt / 10);
+        const bonusText = milestone > 0 ? ' <span style="color:var(--green);font-size:11px;">+' + (milestone * 25) + '%</span>' : '';
+        const barPct = b.cap > 1 ? Math.min(100, (cnt / b.cap) * 100) : 0;
+        const progress = b.cap > 1
+            ? '<div style="height:4px;background:#222;border-radius:2px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:' + barPct + '%;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .4s;"></div></div>'
+            : '';
+        h += '<div class="ui-card" style="padding:8px 10px;margin-bottom:6px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<div style="font-size:24px;">' + b.icon + '</div>' +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:bold;font-size:13px;">' + b.name +
+            ' <span style="color:#888;font-weight:normal;font-size:11px;">(' + cnt + '/' + b.cap + ')</span>' + bonusText + '</div>' +
+            '<div style="font-size:10px;color:#888;margin-top:1px;">' + b.desc + '</div>' +
+            (b.perUnit > 0 ? '<div style="font-size:10px;color:var(--gold);margin-top:1px;">' + b.perUnit + ' ' + b.unitLabel + ' за ед.</div>' : '') +
+            '</div>' +
+            '<button class="btn-main" style="font-size:10px;padding:6px 10px;min-width:96px;' + (atCap ? 'background:#444;box-shadow:none;' : '') + '" onclick="buyBiz(\'' + b.id + '\')"' + (atCap || state.m < cost ? ' disabled' : '') + '>' +
+            (atCap ? 'МАКСИМУМ' : cost.toLocaleString('ru-RU') + ' ₽') + '</button></div>' + progress + '</div>';
+    });
+    document.getElementById('biz-container').innerHTML = h;
+}
+function buyBiz(id) {
+    const b = bizConfig.find(x => x.id === id);
+    if (!b) return;
+    const cnt = state.biz[id] || 0;
+    if (cnt >= b.cap) { showGameNotification('❌ Достигнут лимит (' + b.cap + ')', 'error'); return; }
+    const cost = Math.floor(b.price * Math.pow(b.mult, cnt));
+    if (state.m >= cost) {
+        state.m -= cost; state.biz[id] = cnt + 1;
+        playSound(500, 'square', 0.2);
+        if (id === 'space') showGameNotification('🚀 Космодром построен!', 'success');
+        update(); saveWithDelay();
+    } else showGameNotification('Недостаточно денег!', 'error');
+}
+
+// ================= КОСМОС =================
+function renderSpace() {
+    let html = '';
+    if (state.biz.space > 0) {
+        const cost = 50000000;
+        const canBuy = state.usd >= cost;
+        const canLaunch = Date.now() - (state.last_mission_time || 0) > 30000 && (state.rockets || 0) > 0;
+        html = '<div class="ui-card" style="padding:8px 10px;">' +
+            '<div class="flex"><div><div style="font-size:20px;">🚀</div><div><b>Космические миссии</b></div></div>' +
+            '<div style="text-align:right;"><div style="font-size:10px;color:#888;">Ракеты:</div><div style="color:var(--gold);font-weight:bold;">' + (state.rockets || 0) + '</div></div></div>' +
+            '<div style="margin-top:6px;">' +
+            '<button class="mission-btn" onclick="buyRocket(' + cost + ')"' + (canBuy ? '' : ' disabled') + '>КУПИТЬ РАКЕТУ $' + (cost / 1000000).toFixed(0) + 'М</button>' +
+            '<button class="mission-btn" style="background:linear-gradient(45deg,#00cc00,#00ff88);margin-top:6px;" onclick="launchMission()"' + (canLaunch ? '' : ' disabled') + '>ЗАПУСТИТЬ МИССИЮ</button>' +
+            '<div class="mission-info">• 1 ракета = 1 миссия<br>• Шанс успеха: 80%<br>• Космо-нефть: 100–500 ед.<br>• Риск потери: 20%</div>' +
+            ((state.space_oil || 0) > 0 ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #333;"><div class="flex"><div>🛢️ Космо-нефть:</div><div style="color:var(--gold);font-weight:bold;">' + (state.space_oil || 0).toLocaleString('ru-RU') + '</div></div><button class="mission-btn" style="background:var(--gold);color:#000;margin-top:4px;" onclick="sellSpaceOil()">ПРОДАТЬ (100 ₽/ед.)</button></div>' : '') +
+            '</div></div>';
+    }
+    document.getElementById('space-container').innerHTML = html;
+}
+function buyRocket(cost) {
+    if (state.usd >= cost) {
+        state.usd -= cost; state.rockets = (state.rockets || 0) + 1;
+        playSound(700, 'sine', 0.3);
+        renderSpace(); update();
+        showGameNotification('✅ Ракета куплена!', 'success'); saveWithDelay();
+    }
+}
+function launchMission() {
+    if ((state.rockets || 0) > 0 && state.biz.space > 0) {
+        state.last_mission_time = Date.now();
+        state.rockets = (state.rockets || 0) - 1;
+        if (Math.random() < 0.8) {
+            const oil = Math.floor(100 + Math.random() * 400);
+            state.space_oil = (state.space_oil || 0) + oil;
+            createParticle(window.innerWidth / 2, window.innerHeight / 2, '🚀 +' + oil);
+            playSound(800, 'sine', 0.5);
+            showGameNotification('✅ Найдено ' + oil + ' космо-нефти!', 'success');
+        } else { playSound(300, 'sine', 0.3); showGameNotification('❌ Миссия провалена!', 'error'); }
+        renderSpace(); update(); saveWithDelay();
+    } else showGameNotification('❌ Нет ракет!', 'error');
+}
+function sellSpaceOil() {
+    const oil = state.space_oil || 0;
+    if (oil > 0) {
+        const total = oil * 100;
+        state.m += total; state.total_earned += total; state.space_oil = 0;
+        playSound(600, 'sine', 0.3);
+        renderSpace(); update();
+        showGameNotification('✅ Продано за ' + total.toLocaleString('ru-RU') + ' ₽', 'success');
+        saveWithDelay();
+    }
+}
+
+// ================= ЛЮКС =================
+function renderLux() {
+    const container = document.getElementById('lux-container');
+    if (!container) return;
+    let html = '';
+
+    const total = luxData.length;
+    const owned = state.lux.length;
+    const bonus = owned * 2;
+
+    html += '<div class="ui-card" style="text-align:center;">' +
+        '<div style="font-size:36px;">👑</div>' +
+        '<div style="font-size:16px;font-weight:bold;color:var(--gold);">Коллекция: ' + owned + '/' + total + '</div>' +
+        '<div style="font-size:11px;color:#888;margin-top:4px;">Каждый предмет +2% к пассивному доходу</div>' +
+        (bonus > 0 ? '<div style="font-size:13px;color:var(--green);margin-top:4px;font-weight:bold;">+ ' + bonus + '% к доходу</div>' : '') +
+        '</div>';
+
+    const cats = ['transport', 'estate', 'exotic', 'luxury'];
+    cats.forEach(catId => {
+        const catItems = luxData.filter(x => x.cat === catId);
+        const catOwned = catItems.filter(x => state.lux.includes(x.id)).length;
+
+        html += '<h3 style="color:var(--gold);margin:12px 0 6px;font-size:14px;">' + luxCategories[catId] +
+            ' <span style="color:#888;font-weight:normal;font-size:11px;">(' + catOwned + '/' + catItems.length + ')</span></h3>';
+
+        catItems.forEach(l => {
+            const own = state.lux.includes(l.id);
+            const canBuy = !own && state.m >= l.price;
+            html += '<div class="ui-card flex" style="padding:8px 10px;margin-bottom:6px;' + (own ? 'border-color:var(--green);' : '') + '">' +
+                '<div><span style="font-size:22px;">' + l.icon + '</span> <b style="font-size:12px;">' + l.name + '</b></div>' +
+                '<button class="btn-main" style="font-size:10px;padding:4px 10px;' + (own ? 'background:var(--green);color:#000;' : '') + '" onclick="buyLux(\'' + l.id + '\')"' + (!canBuy ? ' disabled' : '') + '>' +
+                (own ? '✅' : l.price.toLocaleString('ru-RU') + ' ₽') + '</button></div>';
+        });
+    });
+
+    container.innerHTML = html;
+}
+function buyLux(id) {
+    const l = luxData.find(x => x.id === id);
+    if (!l) return;
+    if (state.lux.includes(id)) return;
+    if (state.m >= l.price) {
+        state.m -= l.price;
+        state.lux.push(id);
+        playSound(800, 'sine', 0.5);
+        showGameNotification('✅ Куплено: ' + l.name, 'success');
+        update(); saveWithDelay();
+    } else showGameNotification('❌ Недостаточно денег!', 'error');
+}
+
+// ================= ПРОКАЧКА, БАНК =================
+function buyUpgrade(type) {
+    if (state.dr >= DRILL_MAX) { showGameNotification('❌ Максимальный уровень бура!', 'error'); return; }
+    const cost = getDrillCost(state.dr);
+    if (state.m >= cost) {
+        state.m -= cost; state.dr++;
+        playSound(600, 'sine', 0.2);
+        update(); saveWithDelay();
+    }
+}
+
+function getBankRate(amount) {
+    if (amount >= 10000000000) return 0.03;
+    if (amount >= 1000000000) return 0.025;
+    if (amount >= 100000000) return 0.02;
+    if (amount >= 10000000) return 0.015;
+    if (amount >= 1000000) return 0.01;
+    return 0.005;
+}
+
+function bankAction(action) {
+    if (action === 'in25') { const a = Math.floor(state.m * 0.25); state.m -= a; state.s += a; }
+    else if (action === 'in50') { const a = Math.floor(state.m * 0.5); state.m -= a; state.s += a; }
+    else if (action === 'in100') { state.s += state.m; state.m = 0; }
+    else if (action === 'out25') { const a = Math.floor(state.s * 0.25); state.s -= a; state.m += a; }
+    else if (action === 'out50') { const a = Math.floor(state.s * 0.5); state.s -= a; state.m += a; }
+    else if (action === 'out100') { state.m += state.s; state.s = 0; }
+    playSound(400, 'square', 0.2);
+    update(); saveWithDelay();
+}
+
+function exchangeCurrency(type) {
+    if (type === 'buy') {
+        const amount = Math.floor(state.s * 0.25);
+        const usd = Math.floor(amount / usdRate);
+        if (state.s >= amount && usd > 0) { state.s -= amount; state.usd += usd; playSound(500, 'sine', 0.2); update(); saveWithDelay(); }
+        else showGameNotification('Недостаточно рублей!', 'error');
+    } else if (type === 'sell') {
+        if (state.usd > 0) { state.m += Math.floor(state.usd * usdRate); state.usd = 0; playSound(600, 'sine', 0.2); update(); saveWithDelay(); }
+    }
+}
+
+// ================= РЕКЛАМА (УДВОЕНИЕ) =================
+async function activateDoubleClick() {
+    if (isPaused) return;
+    isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd();
+    isPaused = false;
+    if (ok) {
+        state.boost_active = true; state.boost_end = Date.now() + 30000;
+        updateBoostDisplay(); update();
+        playSound(800, 'sine', 0.5);
+        showGameNotification('✅ Удвоение активировано!', 'success');
+        saveWithDelay();
+    } else showGameNotification('Реклама недоступна', 'error');
+}
+
+function activatePromoCode() {
+    const input = document.getElementById('promo-code');
+    const code = input.value.trim().toUpperCase();
+    if (!code) { showGameNotification('Введите промокод!', 'error'); return; }
+    if (state.used_promos.includes(code)) { showGameNotification('Уже использован!', 'error'); return; }
+    if (promo_codes[code]) {
+        const p = promo_codes[code];
+        state.used_promos.push(code);
+        state.m += p.rub; state.usd += p.usd; state.o += p.oil; state.total_earned += p.rub;
+        input.value = '';
+        showGameNotification('✅ +' + p.rub.toLocaleString('ru-RU') + ' ₽, +$' + p.usd + ', +' + p.oil + ' нефти', 'success');
+        playSound(800, 'sine', 0.5); update(); saveWithDelay();
+    } else showGameNotification('Неверный промокод!', 'error');
+}
+
+function updateBoostDisplay() {
+    const badge = document.getElementById('boost-badge');
+    const timer = document.getElementById('boost-timer');
+    const btn = document.getElementById('double-click-btn');
+    if (!badge || !timer || !btn) return;
+    const left = state.boost_end - Date.now();
+    if (state.boost_active && left > 0) {
+        badge.style.display = 'block';
+        timer.textContent = Math.ceil(left / 1000) + 'с';
+        btn.innerHTML = '🎬 УДВОЕНИЕ АКТИВНО (' + Math.ceil(left / 1000) + 'с)';
+        btn.style.opacity = '0.7'; btn.disabled = true;
+    } else {
+        state.boost_active = false;
+        badge.style.display = 'none';
+        timer.textContent = '';
+        btn.innerHTML = '🎬 УДВОЕНИЕ КЛИКА НА 30 СЕК';
+        btn.style.opacity = '1'; btn.disabled = false;
+    }
+}
+
+// ================= ЭКОНОМИКА =================
+function tick() {
+    if (isPaused) return;
+    const globalMult = 1 + (state.biz.pipe || 0) * 0.02;
+    const oilMult = 1 + (state.items.oil_tank || 0) * itemsData[1].bonus;
+
+    const pltCount = state.biz.plt || 0;
+    const tnkCount = state.biz.tnk || 0;
+    state.o += (pltCount * 15 * bizMilestoneMult('plt') + tnkCount * 100 * bizMilestoneMult('tnk')) * oilMult * globalMult;
+
+    const refDemand = (state.biz.ref || 0) * 8 * bizMilestoneMult('ref') * globalMult;
+    const exportDemand = (state.biz.export || 0) * 1 * bizMilestoneMult('export') * globalMult;
+    const totalOilDemand = refDemand + exportDemand;
+
+    if (totalOilDemand > 0 && state.o > 0) {
+        const availableOil = Math.min(state.o, totalOilDemand);
+        const oilToRef = availableOil * (refDemand / totalOilDemand);
+        const oilToExport = availableOil * (exportDemand / totalOilDemand);
+        state.o -= availableOil;
+        state.g += oilToRef;
+        state.usd += oilToExport * 3;
+    }
+
+    const gasStationDemand = (state.biz.gas || 0) * 4 * bizMilestoneMult('gas') * globalMult;
+    const chemDemand = (state.biz.chem || 0) * 2 * bizMilestoneMult('chem') * globalMult;
+    const totalGasDemand = gasStationDemand + chemDemand;
+
+    if (totalGasDemand > 0 && state.g > 0) {
+        const availableGas = Math.min(state.g, totalGasDemand);
+        const gasToStation = availableGas * (gasStationDemand / totalGasDemand);
+        const gasToChem = availableGas * (chemDemand / totalGasDemand);
+        state.g -= availableGas;
+        const rubFromStation = gasToStation * 30;
+        const rubFromChem = gasToChem * 100;
+        const totalRub = (rubFromStation + rubFromChem) * getLuxBonus();
+        state.m += totalRub;
+        state.total_earned += totalRub;
+    }
+
+    triggerRandomEvent();
+    update(); saveWithDelay();
+}
+
+function drawChart(id, data, color) {
+    const c = document.getElementById(id); if (!c) return;
+    const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
+    const max = Math.max.apply(null, data), min = Math.min.apply(null, data);
+    data.forEach((v, i) => {
+        const x = (c.width / (data.length - 1)) * i;
+        const y = c.height - ((v - min) / (max - min || 1) * c.height);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+}
+
+function updateMarkets() {
+    pOil += (Math.random() - 0.5) * 1.5; pOil = Math.max(5, Math.min(50, pOil));
+    hOil.push(pOil); if (hOil.length > 20) hOil.shift();
+    pBtc += (Math.random() - 0.5) * 2500; pBtc = Math.max(10000, Math.min(100000, pBtc));
+    hBtc.push(pBtc); if (hBtc.length > 20) hBtc.shift();
+    pGas += (Math.random() - 0.5) * 1.2; pGas = Math.max(5, Math.min(30, pGas));
+    usdRate += (Math.random() - 0.5) * 3; usdRate = Math.max(50, Math.min(100, usdRate));
+    drawChart('o-chart', hOil, '#ffcc00');
+    drawChart('b-chart', hBtc, '#00ff88');
+    update();
+}
+
+// ================= ТАЙМЕРЫ =================
+setInterval(function() {
+    if (state.boost_active && Date.now() > state.boost_end) {
+        state.boost_active = false; updateBoostDisplay(); update();
+    }
+    updateWheelTimer(); updateBtcAdTimer();
+}, 1000);
+
+setInterval(updateMarkets, 4000);
+setInterval(tick, 1000);
+
+// Начисление банковского процента раз в минуту
+setInterval(function() {
+    if (isPaused) return;
+    if (state.s > 0) {
+        const rate = getBankRate(state.s);
+        const gain = Math.floor(state.s * rate);
+        if (gain > 0) {
+            state.s += gain;
+            if (gain > 1000) {
+                showGameNotification('🏦 +' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+                playSound(800, 'sine', 0.3);
+            }
+            update(); saveWithDelay();
+        }
+    }
+}, 60000);
+
+setInterval(function() {
+    const el = document.getElementById('time-display');
+    if (el) el.innerText = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}, 1000);
+
+window.addEventListener('load', initGame);
+</script>
+</body>
+</html>
