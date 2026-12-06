@@ -15,6 +15,7 @@
             --red: #ff3366;
             --accent: #21262d;
             --uran: #39ff14;
+            --purple: #9d00ff;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', system-ui, sans-serif; }
         html, body {
@@ -63,7 +64,8 @@
         .quest-card.done { border-left-color: var(--green); }
         .quest-card b { font-size: 12px; }
         .quest-card small { font-size: 10px; }
-        .double-click-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; text-align: center; font-size: clamp(11px, 1.8vw, 14px); }
+        .double-click-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; text-align: center; font-size: clamp(11px, 1.8vw, 14px); transition: opacity 0.2s; }
+        .double-click-btn:disabled { cursor: not-allowed; opacity: 0.5; }
         .boost-badge { position: absolute; top: 10px; right: 10px; background: var(--green); color: #000; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; z-index: 5; }
         .boost-timer { font-size: 11px; color: var(--green); text-align: center; margin-top: 3px; }
         .cooldown-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border-radius: 50%; z-index: 10; }
@@ -74,9 +76,9 @@
         .wheel-wrapper { position: relative; width: clamp(200px, 50vw, 300px); height: clamp(200px, 50vw, 300px); margin: 20px auto 10px; }
         .wheel { width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden; border: 6px solid var(--gold); background: #1a1a1a; transition: transform 4.2s cubic-bezier(0.15, 0.9, 0.25, 1); }
         .wheel-segment { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-        .wheel-label { position: absolute; pointer-events: none; text-align: center; white-space: nowrap; z-index: 2; }
-        .wheel-label .wl-icon { font-size: clamp(14px, 2.5vw, 20px); line-height: 1; }
-        .wheel-label .wl-text { font-size: clamp(8px, 1.5vw, 11px); font-weight: bold; color: #000; margin-top: 2px; }
+        .wheel-label { position: absolute; pointer-events: none; text-align: center; white-space: nowrap; z-index: 2; line-height: 1.05; }
+        .wheel-label .wl-icon { font-size: clamp(14px, 2.5vw, 20px); line-height: 1; text-shadow: 0 1px 2px rgba(255,255,255,0.6); }
+        .wheel-label .wl-text { font-size: clamp(8px, 1.4vw, 10px); font-weight: bold; color: #000; margin-top: 1px; }
         .wheel-center { position: absolute; width: clamp(50px, 12vw, 70px); height: clamp(50px, 12vw, 70px); background: var(--gold); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 2vw, 13px); font-weight: bold; color: #000; border: 3px solid #000; cursor: pointer; text-align: center; line-height: 1.1; padding: 4px; }
         .wheel-pointer { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 34px; height: 34px; background: var(--red); clip-path: polygon(0% 0%, 100% 0%, 50% 100%); z-index: 20; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
         .wheel-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; font-size: clamp(12px, 2vw, 16px); cursor: pointer; margin-top: 10px; width: 100%; max-width: 280px; }
@@ -222,7 +224,8 @@
                 <div id="boost-badge" class="boost-badge" style="display: none;">2x</div>
             </div>
             <div class="ui-card" style="text-align: center;">
-                <button class="double-click-btn" onclick="activateDoubleClick()" id="double-click-btn">🎬 УДВОЕНИЕ КЛИКА НА 30 СЕК<div id="boost-timer" class="boost-timer"></div></button>
+                <button class="double-click-btn" onclick="activateBoost2x()" id="boost2x-btn">🎬 2X КЛИК НА 30 СЕК</button>
+                <button class="double-click-btn" onclick="activateBoost5x()" id="boost5x-btn" style="margin-top:8px;background:linear-gradient(45deg,#9d00ff,#ff00ff);">⚡ 5X КЛИК НА 60 СЕК</button>
             </div>
             <div class="ui-card flex">
                 <div><b>Улучшение бура</b><br><small id="dr-info">Уровень 1/25</small></div>
@@ -285,7 +288,7 @@
                 <input type="text" class="promo-input" id="promo-code" placeholder="Введите промокод" maxlength="20">
                 <button class="promo-btn" onclick="activatePromoCode()">АКТИВИРОВАТЬ</button>
                 <div style="margin-top: 10px; font-size: 9px; color: #888; text-align: center;">
-                    Примеры: <span style="color: var(--gold);">OILMAGNAT2024</span> • <span style="color: var(--gold);">BLACKGOLD100</span> • <span style="color: var(--gold);">SPACEOIL50</span>
+                    Примеры: <span style="color: var(--gold);">OILMAGNAT2024</span> · <span style="color: var(--gold);">BLACKGOLD100</span> · <span style="color: var(--gold);">SPACEOIL50</span>
                 </div>
             </div>
             <h3 style="font-size: clamp(14px, 2vw, 16px);">🎯 ЗАДАНИЯ</h3>
@@ -319,7 +322,7 @@
                 <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БИТКОИН</span> <span id="b-price" style="color:var(--green)">40 000 ₽</span></div>
                 <canvas id="b-chart"></canvas>
                 <div style="font-size:10px;color:#888;margin-top:4px;">
-                    Покупка: <span id="b-buy-price" style="color:var(--red);font-weight:bold;">41 200 ₽</span> ·
+                    Покупка: <span id="b-buy-price" style="color:var(--red);font-weight:bold;">41 200 ₽</span> · 
                     Продажа: <span id="b-sell-price" style="color:var(--green);font-weight:bold;">38 800 ₽</span>
                 </div>
                 <div class="flex" style="gap:8px; margin-top:6px;">
@@ -334,7 +337,7 @@
             <div class="ui-card" style="text-align:center;">
                 <div style="font-size:50px;">🎁</div>
                 <h2 style="font-size: clamp(16px, 2.5vw, 20px);">Бонусы за рекламу</h2>
-                <p style="font-size: clamp(11px, 1.8vw, 14px);">Смотри рекламу и получай награды</p>
+                <p style="font-size: clamp(11px, 1.8vw, 14px);">Смотри рекламу до конца и получай награды</p>
                 <button class="btn-main" style="width:100%; margin-bottom: 6px; font-size: clamp(11px, 1.8vw, 14px);" onclick="showAdForRub()">💰 +15 000 ₽ ЗА РЕКЛАМУ</button>
                 <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #00ff88, #00cc00); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForUSD()">💵 $50 ЗА РЕКЛАМУ</button>
                 <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #ff6600, #ff3300); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForOil()">🛢️ 1 000 НЕФТИ ЗА РЕКЛАМУ</button>
@@ -483,9 +486,21 @@ const PkbSDK_ = {
                 const canShow = await this.sdk.ads.rewarded.canShow();
                 if (!canShow) return false;
                 const result = await this.sdk.ads.rewarded.show();
-                return result && result.rendered === true;
-            } catch (e) { return false; }
+                // КРИТИЧНО: проверяем именно rewarded, а не rendered.
+                // rendered === true означает, что реклама открылась,
+                // даже если пользователь закрыл её досрочно.
+                // rewarded === true — только если досмотрено до конца.
+                if (result && typeof result === 'object') {
+                    if ('rewarded' in result) return result.rewarded === true;
+                    if ('reward' in result) return result.reward === true;
+                    if ('completed' in result) return result.completed === true;
+                    // Нет явного флага завершения — награду не даём
+                    return false;
+                }
+                return false;
+            } catch (e) { console.warn('Ad error:', e); return false; }
         }
+        // Dev fallback (при отсутствии SDK) — имитация полного просмотра
         return new Promise(resolve => setTimeout(() => resolve(true), 400));
     },
     async showFullscreenAd() {
@@ -547,6 +562,12 @@ const DRILL_BASE = 100;
 const DRILL_MULT = 1.6;
 const URAN_DRILL_MAX = 15;
 
+// Бусты
+const BOOST_2X_DURATION = 30000;
+const BOOST_2X_COOLDOWN = 60000;
+const BOOST_5X_DURATION = 60000;
+const BOOST_5X_COOLDOWN = 300000;
+
 function getDrillCost(level) { return Math.floor(DRILL_BASE * Math.pow(DRILL_MULT, level - 1)); }
 
 // ================= КОНФИГ БИЗНЕСОВ =================
@@ -580,14 +601,7 @@ const luxData = [
     { id: 'diamond',   cat: 'luxury',    name: 'Бриллиант',          icon: '💎', price: 500000000 },
     { id: 'crown',     cat: 'luxury',    name: 'Золотая корона',     icon: '👑', price: 10000000000 }
 ];
-
-const luxCategories = {
-    transport: '🚗 Транспорт',
-    estate: '🏠 Недвижимость',
-    exotic: '🏝️ Экзотика',
-    luxury: '💎 Роскошь'
-};
-
+const luxCategories = { transport: '🚗 Транспорт', estate: '🏠 Недвижимость', exotic: '🏝️ Экзотика', luxury: '💎 Роскошь' };
 function getLuxBonus() { return 1 + state.lux.length * 0.02; }
 
 // ================= СОСТОЯНИЕ =================
@@ -596,7 +610,8 @@ var state = {
     biz: {ref:0, gas:0, plt:0, tnk:0, space:0, pipe:0, chem:0, export:0},
     lux: [], q_done: [],
     last_click_time: 0,
-    boost_active: false, boost_end: 0,
+    boost_active: false, boost_end: 0, boost2x_cooldown: 0,
+    boost5x_active: false, boost5x_end: 0, boost5x_cooldown: 0,
     items: { gold_drill: 0, oil_tank: 0, crypto_rig: 0, stock_tips: 0, uranium_equipment: 0 },
     usd: 0, space_oil: 0, last_mission_time: 0, rockets: 0,
     used_promos: [],
@@ -628,7 +643,7 @@ function loadGame() {
                 }
             }
         }
-        // Миграция старых id люкса
+        // Миграция
         if (state.lux && state.lux.length > 0) {
             const idMap = { c: 'car', h: 'mansion', r: 'spaceship', i: 'villa', island: 'island' };
             state.lux = state.lux.map(id => idMap[id] || id).filter((v, i, a) => a.indexOf(v) === i);
@@ -637,6 +652,10 @@ function loadGame() {
         if (state.biz.pipe === undefined) state.biz.pipe = 0;
         if (state.biz.chem === undefined) state.biz.chem = 0;
         if (state.biz.export === undefined) state.biz.export = 0;
+        if (!state.boost2x_cooldown) state.boost2x_cooldown = 0;
+        if (!state.boost5x_active) state.boost5x_active = false;
+        if (!state.boost5x_end) state.boost5x_end = 0;
+        if (!state.boost5x_cooldown) state.boost5x_cooldown = 0;
         updatePlayerIdDisplay();
     } catch (e) { console.error(e); }
 }
@@ -683,19 +702,19 @@ async function showAdForRub() {
     if (isPaused) return; isPaused = true;
     const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
     if (ok) { state.m += 15000; state.total_earned += 15000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +15 000 ₽', 'success'); saveWithDelay(); }
-    else showGameNotification('Реклама недоступна', 'error');
+    else showGameNotification('Реклама не досмотрена', 'error');
 }
 async function showAdForUSD() {
     if (isPaused) return; isPaused = true;
     const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
     if (ok) { state.usd += 50; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +$50', 'success'); saveWithDelay(); }
-    else showGameNotification('Реклама недоступна', 'error');
+    else showGameNotification('Реклама не досмотрена', 'error');
 }
 async function showAdForOil() {
     if (isPaused) return; isPaused = true;
     const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
     if (ok) { state.o += 1000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +1 000 нефти', 'success'); saveWithDelay(); }
-    else showGameNotification('Реклама недоступна', 'error');
+    else showGameNotification('Реклама не досмотрена', 'error');
 }
 async function showAdForBTC() {
     if (isPaused) return;
@@ -711,7 +730,7 @@ async function showAdForBTC() {
         state.btc += 1; lastBtcAdTime = now;
         update(); updateBtcAdTimer(); playSound(1000, 'sine', 0.5);
         showGameNotification('✅ +1 BTC', 'success'); saveWithDelay();
-    } else showGameNotification('Реклама недоступна', 'error');
+    } else showGameNotification('Реклама не досмотрена', 'error');
 }
 function updateBtcAdTimer() {
     const now = Date.now();
@@ -724,6 +743,127 @@ function updateBtcAdTimer() {
         el.innerHTML = '⏳ ' + m + ':' + s.toString().padStart(2,'0');
         btn.disabled = true; btn.style.opacity = '0.5';
     } else { el.innerHTML = ''; btn.disabled = false; btn.style.opacity = '1'; }
+}
+
+// ================= БУСТЫ =================
+async function activateBoost2x() {
+    if (isPaused) return;
+    const now = Date.now();
+    if (state.boost2x_cooldown > now) {
+        showGameNotification('⏳ Подождите ' + Math.ceil((state.boost2x_cooldown - now)/1000) + 'с', 'error');
+        return;
+    }
+    if (state.boost_active && state.boost_end > now) {
+        showGameNotification('Уже активно', 'error');
+        return;
+    }
+    isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd();
+    isPaused = false;
+    if (ok) {
+        state.boost_active = true;
+        state.boost_end = Date.now() + BOOST_2X_DURATION;
+        state.boost2x_cooldown = Date.now() + BOOST_2X_COOLDOWN;
+        updateBoostsDisplay(); update();
+        playSound(800, 'sine', 0.5);
+        showGameNotification('✅ 2X активирован на 30с', 'success');
+        saveWithDelay();
+    } else {
+        showGameNotification('Реклама не досмотрена', 'error');
+    }
+}
+
+async function activateBoost5x() {
+    if (isPaused) return;
+    const now = Date.now();
+    if (state.boost5x_cooldown > now) {
+        const m = Math.floor((state.boost5x_cooldown - now) / 60000);
+        const s = Math.floor(((state.boost5x_cooldown - now) % 60000) / 1000);
+        showGameNotification('⏳ Подождите ' + m + ':' + s.toString().padStart(2,'0'), 'error');
+        return;
+    }
+    if (state.boost5x_active && state.boost5x_end > now) {
+        showGameNotification('Уже активно', 'error');
+        return;
+    }
+    isPaused = true;
+    const ok = await PkbSDK_.showRewardedAd();
+    isPaused = false;
+    if (ok) {
+        state.boost5x_active = true;
+        state.boost5x_end = Date.now() + BOOST_5X_DURATION;
+        state.boost5x_cooldown = Date.now() + BOOST_5X_COOLDOWN;
+        updateBoostsDisplay(); update();
+        playSound(1000, 'sine', 0.6);
+        showGameNotification('⚡ 5X активирован на 60с', 'success');
+        saveWithDelay();
+    } else {
+        showGameNotification('Реклама не досмотрена', 'error');
+    }
+}
+
+function updateBoostsDisplay() {
+    const now = Date.now();
+    const badge = document.getElementById('boost-badge');
+    const btn2x = document.getElementById('boost2x-btn');
+    const btn5x = document.getElementById('boost5x-btn');
+    if (!badge || !btn2x || !btn5x) return;
+
+    const active2x = state.boost_active && state.boost_end > now;
+    const active5x = state.boost5x_active && state.boost5x_end > now;
+    const cd2x = Math.max(0, state.boost2x_cooldown - now);
+    const cd5x = Math.max(0, state.boost5x_cooldown - now);
+
+    // --- 2x ---
+    if (active2x) {
+        btn2x.innerHTML = '🎬 2X АКТИВНО (' + Math.ceil((state.boost_end - now)/1000) + 'с)';
+        btn2x.disabled = true;
+        btn2x.style.opacity = '0.7';
+    } else if (cd2x > 0) {
+        btn2x.innerHTML = '🎬 2X КЛИК — ' + Math.ceil(cd2x/1000) + 'с';
+        btn2x.disabled = true;
+        btn2x.style.opacity = '0.5';
+    } else if (active5x) {
+        btn2x.innerHTML = '🎬 2X (5X активен)';
+        btn2x.disabled = true;
+        btn2x.style.opacity = '0.5';
+    } else {
+        state.boost_active = false;
+        btn2x.innerHTML = '🎬 2X КЛИК НА 30 СЕК';
+        btn2x.disabled = false;
+        btn2x.style.opacity = '1';
+    }
+
+    // --- 5x ---
+    if (active5x) {
+        btn5x.innerHTML = '⚡ 5X АКТИВНО (' + Math.ceil((state.boost5x_end - now)/1000) + 'с)';
+        btn5x.disabled = true;
+        btn5x.style.opacity = '0.7';
+    } else if (cd5x > 0) {
+        const m = Math.floor(cd5x / 60000);
+        const s = Math.floor((cd5x % 60000) / 1000);
+        btn5x.innerHTML = '⚡ 5X — ' + m + ':' + s.toString().padStart(2,'0');
+        btn5x.disabled = true;
+        btn5x.style.opacity = '0.5';
+    } else {
+        state.boost5x_active = false;
+        btn5x.innerHTML = '⚡ 5X КЛИК НА 60 СЕК';
+        btn5x.disabled = false;
+        btn5x.style.opacity = '1';
+    }
+
+    // --- Бейдж ---
+    if (active5x) {
+        badge.style.display = 'block';
+        badge.textContent = '5x';
+        badge.style.background = 'var(--purple)';
+    } else if (active2x) {
+        badge.style.display = 'block';
+        badge.textContent = '2x';
+        badge.style.background = 'var(--green)';
+    } else {
+        badge.style.display = 'none';
+    }
 }
 
 // ================= СЛАЙДЕР =================
@@ -981,7 +1121,7 @@ function sellUranAll() {
     updateUranDisplay(); update(); saveWithDelay();
 }
 
-// ================= КОЛЕСО (ИСПРАВЛЕННОЕ) =================
+// ================= КОЛЕСО =================
 function sectorPolygon(a, b) {
     const r = 50;
     const pts = ['50% 50%'];
@@ -1004,29 +1144,37 @@ function renderWheel() {
 
     const N = wheel_prizes.length;
     const segAngle = 360 / N;
+    // Радиус метки: 36% от размера колеса — безопасно внутри круга
+    const LABEL_RADIUS = 36;
 
     wheel_prizes.forEach((p, i) => {
         const a = i * segAngle;
         const b = (i + 1) * segAngle;
 
-        // Фон сектора
+        // Сектор
         const seg = document.createElement('div');
         seg.className = 'wheel-segment';
         seg.style.background = p.color;
         seg.style.clipPath = sectorPolygon(a, b);
         wheel.appendChild(seg);
 
-        // Метка (отдельный элемент поверх, не обрезается clip-path)
+        // Метка (внутри колеса)
         const midAngle = (a + b) / 2;
         const rad = midAngle * Math.PI / 180;
-        const labelX = 50 + 58 * Math.sin(rad);
-        const labelY = 50 - 58 * Math.cos(rad);
+        const labelX = 50 + LABEL_RADIUS * Math.sin(rad);
+        const labelY = 50 - LABEL_RADIUS * Math.cos(rad);
+
+        // Переворачиваем текст для нижних секторов, чтобы читался нормально
+        let textRotation = midAngle;
+        if (midAngle > 90 && midAngle < 270) {
+            textRotation = midAngle + 180;
+        }
 
         const label = document.createElement('div');
         label.className = 'wheel-label';
         label.style.left = labelX + '%';
         label.style.top = labelY + '%';
-        label.style.transform = 'translate(-50%, -50%) rotate(' + midAngle + 'deg)';
+        label.style.transform = 'translate(-50%, -50%) rotate(' + textRotation + 'deg)';
         label.innerHTML = '<div class="wl-icon">' + p.icon + '</div><div class="wl-text">' + p.text + '</div>';
         wheel.appendChild(label);
 
@@ -1072,7 +1220,7 @@ async function spinWheel(type) {
         isPaused = false;
         if (btn) { btn.disabled = false; btn.textContent = '📺 СПИН ЗА РЕКЛАМУ'; }
         if (ok) { performSpin(); saveWithDelay(); }
-        else showGameNotification('Реклама недоступна', 'error');
+        else showGameNotification('Реклама не досмотрена', 'error');
     }
 }
 
@@ -1090,9 +1238,7 @@ function performSpin() {
     const prize = wheel_prizes[idx];
 
     // Сектор idx при rotate(0) занимает [idx*segAngle, (idx+1)*segAngle] по часовой от 12ч.
-    // Центр сектора = idx*segAngle + segAngle/2.
-    // Хотим, чтобы центр оказался под стрелкой (0°) → колесо нужно повернуть на
-    // A = -(idx*segAngle + segAngle/2) (mod 360), плюс небольшой jitter.
+    // Центр сектора = idx*segAngle + segAngle/2. Поворачиваем так, чтобы центр был под стрелкой.
     const jitter = (Math.random() - 0.5) * segAngle * 0.5;
     const targetAngleRaw = -(idx * segAngle + segAngle / 2) + jitter;
     const targetAngle = ((targetAngleRaw % 360) + 360) % 360;
@@ -1114,7 +1260,6 @@ function performSpin() {
     setTimeout(() => {
         showPrize(prize);
         setTimeout(() => {
-            // Сброс без визуального скачка (на эквивалентный угол)
             const resetAngle = ((finalRotation % 360) + 360) % 360;
             wheel.style.transition = 'none';
             wheel.style.transform = 'rotate(' + resetAngle + 'deg)';
@@ -1189,6 +1334,7 @@ async function watchAdForDecline() {
     const ok = await PkbSDK_.showRewardedAd();
     isPaused = false;
     if (ok) { showGameNotification('📺 Штраф отменён!', 'success'); closeEventPopup(); }
+    else showGameNotification('Реклама не досмотрена', 'error');
 }
 function closeEventPopup() {
     document.querySelectorAll('.prize-popup').forEach(el => el.remove());
@@ -1243,10 +1389,17 @@ document.getElementById('rig-btn').addEventListener('click', function(e) {
     if (rapidClicks > 10) { clickCooldown = true; showCooldownWarning(); setTimeout(() => { clickCooldown = false; }, 3000); return; }
     if (clickCooldown) return;
     state.last_click_time = now;
+
     let oil = state.dr;
     if (state.items.gold_drill > 0) oil += state.items.gold_drill * itemsData[0].bonus;
     if (state.items.oil_tank > 0) oil *= (1 + state.items.oil_tank * itemsData[1].bonus);
-    if (state.boost_active) oil *= 2;
+
+    // Буст: берём максимальный из активных (не суммируем)
+    let boostMult = 1;
+    if (state.boost_active && now < state.boost_end) boostMult = Math.max(boostMult, 2);
+    if (state.boost5x_active && now < state.boost5x_end) boostMult = Math.max(boostMult, 5);
+    oil *= boostMult;
+
     oil = Math.floor(oil);
     state.o += oil;
     createParticle(e.pageX, e.pageY, '+' + oil);
@@ -1295,7 +1448,6 @@ function update() {
     document.getElementById('usd-balance').innerText = '$' + state.usd.toLocaleString('ru-RU');
     document.getElementById('usd-rate').innerText = usdRate.toFixed(0) + ' ₽';
 
-    // Биржа
     const oP = document.getElementById('o-price'); if (oP) oP.innerText = Math.floor(pOil) + ' ₽';
     const oS = document.getElementById('o-sell-price'); if (oS) oS.innerText = getOilSellPrice().toLocaleString('ru-RU') + ' ₽';
     const gP = document.getElementById('g-price'); if (gP) gP.innerText = Math.floor(pGas) + ' ₽';
@@ -1304,14 +1456,12 @@ function update() {
     const bB = document.getElementById('b-buy-price'); if (bB) bB.innerText = getBtcBuyPrice().toLocaleString('ru-RU') + ' ₽';
     const bS = document.getElementById('b-sell-price'); if (bS) bS.innerText = getBtcSellPrice().toLocaleString('ru-RU') + ' ₽';
 
-    // Банк
     const bankRate = getBankRate(state.s);
     const bankRateEl = document.getElementById('bank-rate');
     const bankGainEl = document.getElementById('bank-gain');
     if (bankRateEl) bankRateEl.innerText = (bankRate * 100).toFixed(1) + '%';
     if (bankGainEl) bankGainEl.innerText = Math.floor(state.s * bankRate).toLocaleString('ru-RU') + ' ₽';
 
-    // Бур
     const drInfo = document.getElementById('dr-info');
     const drBtn = document.getElementById('btn-upg-val');
     if (state.dr >= DRILL_MAX) {
@@ -1323,7 +1473,6 @@ function update() {
         drBtn.disabled = state.m < dc;
     }
 
-    // Ранг и люкс в профиле
     const ranks = ["НОВИЧОК","РАБОТЯГА","МАСТЕР","ДИРЕКТОР","МАГНАТ","ОЛИГАРХ"];
     const rIdx = Math.min(Math.floor(state.total_earned / 100000), 5);
     const nextGoal = (rIdx + 1) * 100000;
@@ -1337,7 +1486,7 @@ function update() {
     if (profLuxB) profLuxB.innerText = '+' + (state.lux.length * 2) + '%';
 
     renderBiz(); renderQuests(); renderItems(); renderLux(); renderSpace();
-    updateBoostDisplay();
+    updateBoostsDisplay();
     updateWheelTimer(); updateUranDisplay(); updateBtcAdTimer();
 
     const uBtn = document.getElementById('uran-switch-btn');
@@ -1504,26 +1653,21 @@ function renderLux() {
     const container = document.getElementById('lux-container');
     if (!container) return;
     let html = '';
-
     const total = luxData.length;
     const owned = state.lux.length;
     const bonus = owned * 2;
-
     html += '<div class="ui-card" style="text-align:center;">' +
         '<div style="font-size:36px;">👑</div>' +
         '<div style="font-size:16px;font-weight:bold;color:var(--gold);">Коллекция: ' + owned + '/' + total + '</div>' +
         '<div style="font-size:11px;color:#888;margin-top:4px;">Каждый предмет +2% к пассивному доходу</div>' +
         (bonus > 0 ? '<div style="font-size:13px;color:var(--green);margin-top:4px;font-weight:bold;">+ ' + bonus + '% к доходу</div>' : '') +
         '</div>';
-
     const cats = ['transport', 'estate', 'exotic', 'luxury'];
     cats.forEach(catId => {
         const catItems = luxData.filter(x => x.cat === catId);
         const catOwned = catItems.filter(x => state.lux.includes(x.id)).length;
-
         html += '<h3 style="color:var(--gold);margin:12px 0 6px;font-size:14px;">' + luxCategories[catId] +
             ' <span style="color:#888;font-weight:normal;font-size:11px;">(' + catOwned + '/' + catItems.length + ')</span></h3>';
-
         catItems.forEach(l => {
             const own = state.lux.includes(l.id);
             const canBuy = !own && state.m >= l.price;
@@ -1533,7 +1677,6 @@ function renderLux() {
                 (own ? '✅' : l.price.toLocaleString('ru-RU') + ' ₽') + '</button></div>';
         });
     });
-
     container.innerHTML = html;
 }
 function buyLux(id) {
@@ -1549,7 +1692,7 @@ function buyLux(id) {
     } else showGameNotification('❌ Недостаточно денег!', 'error');
 }
 
-// ================= ПРОКАЧКА, БАНК =================
+// ================= ПРОКАЧКА =================
 function buyUpgrade(type) {
     if (state.dr >= DRILL_MAX) { showGameNotification('❌ Максимальный уровень бура!', 'error'); return; }
     const cost = getDrillCost(state.dr);
@@ -1560,6 +1703,7 @@ function buyUpgrade(type) {
     }
 }
 
+// ================= БАНК =================
 function getBankRate(amount) {
     if (amount >= 10000000000) return 0.03;
     if (amount >= 1000000000) return 0.025;
@@ -1568,7 +1712,6 @@ function getBankRate(amount) {
     if (amount >= 1000000) return 0.01;
     return 0.005;
 }
-
 function bankAction(action) {
     if (action === 'in25') { const a = Math.floor(state.m * 0.25); state.m -= a; state.s += a; }
     else if (action === 'in50') { const a = Math.floor(state.m * 0.5); state.m -= a; state.s += a; }
@@ -1579,7 +1722,6 @@ function bankAction(action) {
     playSound(400, 'square', 0.2);
     update(); saveWithDelay();
 }
-
 function exchangeCurrency(type) {
     if (type === 'buy') {
         const amount = Math.floor(state.s * 0.25);
@@ -1591,21 +1733,7 @@ function exchangeCurrency(type) {
     }
 }
 
-// ================= РЕКЛАМА (УДВОЕНИЕ) =================
-async function activateDoubleClick() {
-    if (isPaused) return;
-    isPaused = true;
-    const ok = await PkbSDK_.showRewardedAd();
-    isPaused = false;
-    if (ok) {
-        state.boost_active = true; state.boost_end = Date.now() + 30000;
-        updateBoostDisplay(); update();
-        playSound(800, 'sine', 0.5);
-        showGameNotification('✅ Удвоение активировано!', 'success');
-        saveWithDelay();
-    } else showGameNotification('Реклама недоступна', 'error');
-}
-
+// ================= ПРОМОКОДЫ =================
 function activatePromoCode() {
     const input = document.getElementById('promo-code');
     const code = input.value.trim().toUpperCase();
@@ -1619,26 +1747,6 @@ function activatePromoCode() {
         showGameNotification('✅ +' + p.rub.toLocaleString('ru-RU') + ' ₽, +$' + p.usd + ', +' + p.oil + ' нефти', 'success');
         playSound(800, 'sine', 0.5); update(); saveWithDelay();
     } else showGameNotification('Неверный промокод!', 'error');
-}
-
-function updateBoostDisplay() {
-    const badge = document.getElementById('boost-badge');
-    const timer = document.getElementById('boost-timer');
-    const btn = document.getElementById('double-click-btn');
-    if (!badge || !timer || !btn) return;
-    const left = state.boost_end - Date.now();
-    if (state.boost_active && left > 0) {
-        badge.style.display = 'block';
-        timer.textContent = Math.ceil(left / 1000) + 'с';
-        btn.innerHTML = '🎬 УДВОЕНИЕ АКТИВНО (' + Math.ceil(left / 1000) + 'с)';
-        btn.style.opacity = '0.7'; btn.disabled = true;
-    } else {
-        state.boost_active = false;
-        badge.style.display = 'none';
-        timer.textContent = '';
-        btn.innerHTML = '🎬 УДВОЕНИЕ КЛИКА НА 30 СЕК';
-        btn.style.opacity = '1'; btn.disabled = false;
-    }
 }
 
 // ================= ЭКОНОМИКА =================
@@ -1711,16 +1819,16 @@ function updateMarkets() {
 
 // ================= ТАЙМЕРЫ =================
 setInterval(function() {
-    if (state.boost_active && Date.now() > state.boost_end) {
-        state.boost_active = false; updateBoostDisplay(); update();
-    }
+    const now = Date.now();
+    if (state.boost_active && now > state.boost_end) state.boost_active = false;
+    if (state.boost5x_active && now > state.boost5x_end) state.boost5x_active = false;
+    updateBoostsDisplay();
     updateWheelTimer(); updateBtcAdTimer();
 }, 1000);
 
 setInterval(updateMarkets, 4000);
 setInterval(tick, 1000);
 
-// Начисление банковского процента раз в минуту
 setInterval(function() {
     if (isPaused) return;
     if (state.s > 0) {
