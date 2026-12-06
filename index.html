@@ -1838,7 +1838,7 @@ setInterval(function() {
             state.s += gain;
             if (gain > 1000) {
                 showGameNotification('🏦 +' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
-                playSound(800, 'sine', 0.3);
+                playSound(800, 'sine', 0.4);
             }
             update(); saveWithDelay();
         }
