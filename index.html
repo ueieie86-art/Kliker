@@ -67,12 +67,10 @@
         .double-click-btn { background: linear-gradient(45deg, #ff3366, #ffcc00); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; text-align: center; font-size: clamp(11px, 1.8vw, 14px); transition: opacity 0.2s; }
         .double-click-btn:disabled { cursor: not-allowed; opacity: 0.5; }
         .boost-badge { position: absolute; top: 10px; right: 10px; background: var(--green); color: #000; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; z-index: 5; }
-        .boost-timer { font-size: 11px; color: var(--green); text-align: center; margin-top: 3px; }
         .cooldown-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; border-radius: 50%; z-index: 10; }
         .promo-input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #333; background: var(--accent); color: white; margin-top: 8px; text-align: center; font-size: 13px; }
         .promo-btn { background: linear-gradient(45deg, #ff0066, #ff6600); color: white; border: none; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 8px; width: 100%; font-size: 13px; }
 
-        /* === КОЛЕСО === */
         .wheel-wrapper { position: relative; width: clamp(200px, 50vw, 300px); height: clamp(200px, 50vw, 300px); margin: 20px auto 10px; }
         .wheel { width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden; border: 6px solid var(--gold); background: #1a1a1a; transition: transform 4.2s cubic-bezier(0.15, 0.9, 0.25, 1); }
         .wheel-segment { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -206,14 +204,14 @@
         <div class="header-buttons">
             <div id="uran-switch-btn" class="header-btn uran-btn disabled" onclick="if(!this.classList.contains('disabled')){switchToUranClicker();}">☢️</div>
         </div>
-        <div id="m-display" class="balance-glow">0 ₽</div>
+        <div id="m-display" class="balance-glow">0 ⓓ</div>
         <div class="player-id" id="player-id-display" onclick="copyPlayerId()">ID: <span id="player-id">...</span> 📋</div>
         <div class="top-grid">
             <div class="mini-card"><div>НЕФТЬ</div>🛢️ <b id="o-val">0</b></div>
             <div class="mini-card"><div>БЕНЗИН</div>⛽ <b id="g-val">0</b></div>
             <div class="mini-card"><div>БИТКОИН</div>₿ <b id="b-val">0.00</b></div>
             <div class="mini-card"><div>БАНК</div>🏦 <b id="s-val">0</b></div>
-            <div class="mini-card"><div>ДОЛЛАР</div>$ <b id="usd-val">0</b></div>
+            <div class="mini-card"><div>ИМПЕРИАЛ</div>✦ <b id="usd-val">0</b></div>
         </div>
     </header>
 
@@ -229,7 +227,7 @@
             </div>
             <div class="ui-card flex">
                 <div><b>Улучшение бура</b><br><small id="dr-info">Уровень 1/25</small></div>
-                <button class="btn-main" onclick="buyUpgrade('dr')" id="btn-upg-val">100 ₽</button>
+                <button class="btn-main" onclick="buyUpgrade('dr')" id="btn-upg-val">100 ⓓ</button>
             </div>
             <div class="items-section">
                 <h3 style="color: var(--gold); margin: 8px 0 6px 0; font-size: clamp(13px, 2vw, 16px);">🎁 ПРЕДМЕТЫ</h3>
@@ -255,11 +253,11 @@
                 <div style="margin-top: 10px;">
                     <div class="ui-card flex" style="padding: 8px 10px;">
                         <div><b style="font-size: 12px;">🚀 УЛУЧШЕНИЕ БУРА</b><br><small id="uran-dr-info" style="font-size: 10px;">Уровень 1/15</small></div>
-                        <button class="btn-main" onclick="buyUranUpgrade()" id="btn-uran-upg-val" style="font-size: 10px; padding: 5px 10px;">20 000 $</button>
+                        <button class="btn-main" onclick="buyUranUpgrade()" id="btn-uran-upg-val" style="font-size: 10px; padding: 5px 10px;">20 000 ✦</button>
                     </div>
                     <div class="ui-card" style="padding: 8px 10px;">
                         <div class="flex">
-                            <div><b style="font-size: 12px;">💎 ПРОДАТЬ ВЕСЬ УРАН</b><br><small style="font-size: 9px;">Цена: 2 000 $/ед</small></div>
+                            <div><b style="font-size: 12px;">💎 ПРОДАТЬ ВЕСЬ УРАН</b><br><small style="font-size: 9px;">Цена: 2 000 ✦/ед</small></div>
                             <button class="btn-main" onclick="sellUranAll()" id="sell-uran-btn" style="font-size: 10px; padding: 5px 10px;">ПРОДАТЬ</button>
                         </div>
                     </div>
@@ -277,7 +275,7 @@
                 <div style="font-size: 50px;">👤</div>
                 <h2 id="prof-rank" style="color: var(--gold); font-size: clamp(18px, 3vw, 24px);">...</h2>
                 <div class="exp-bar"><div class="exp-fill" id="exp-f"></div></div>
-                <p style="font-size: clamp(11px, 1.8vw, 14px);">До следующего ранга: <span id="exp-t">0</span> ₽</p>
+                <p style="font-size: clamp(11px, 1.8vw, 14px);">До следующего ранга: <span id="exp-t">0</span> ⓓ</p>
                 <div style="margin-top:8px;padding-top:8px;border-top:1px solid #333;font-size:11px;">
                     👑 Коллекция: <b id="prof-lux" style="color:var(--gold);">0/16</b> · 
                     Бонус: <b id="prof-lux-bonus" style="color:var(--green);">+0%</b>
@@ -304,26 +302,26 @@
 
         <div id="p-market" class="page">
             <div class="ui-card">
-                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>НЕФТЬ BRENT</span> <span id="o-price" style="color:var(--gold)">15 ₽</span></div>
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>НЕФТЬ BRENT</span> <span id="o-price" style="color:var(--gold)">15 ⓓ</span></div>
                 <canvas id="o-chart"></canvas>
-                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="o-sell-price" style="color:var(--green);font-weight:bold;">15 ₽</span></div>
+                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="o-sell-price" style="color:var(--green);font-weight:bold;">15 ⓓ</span></div>
                 <div style="display: flex; gap: 8px; margin-top: 6px;">
                     <button class="btn-main" style="flex: 1; font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openOilSlider('sell')">ПРОДАТЬ НЕФТЬ</button>
                 </div>
             </div>
             <div class="ui-card">
-                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БЕНЗИН</span> <span id="g-price" style="color:var(--gold)">15 ₽</span></div>
-                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="g-sell-price" style="color:var(--green);font-weight:bold;">15 ₽</span></div>
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БЕНЗИН</span> <span id="g-price" style="color:var(--gold)">15 ⓓ</span></div>
+                <div style="font-size:10px;color:#888;margin-top:4px;">Цена продажи: <span id="g-sell-price" style="color:var(--green);font-weight:bold;">15 ⓓ</span></div>
                 <div style="display: flex; gap: 8px; margin-top: 6px;">
                     <button class="btn-main" style="flex: 1; font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openGasSlider('sell')">ПРОДАТЬ БЕНЗИН</button>
                 </div>
             </div>
             <div class="ui-card">
-                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БИТКОИН</span> <span id="b-price" style="color:var(--green)">40 000 ₽</span></div>
+                <div class="flex" style="font-size: clamp(11px, 1.8vw, 14px);"><span>БИТКОИН</span> <span id="b-price" style="color:var(--green)">40 000 ⓓ</span></div>
                 <canvas id="b-chart"></canvas>
                 <div style="font-size:10px;color:#888;margin-top:4px;">
-                    Покупка: <span id="b-buy-price" style="color:var(--red);font-weight:bold;">41 200 ₽</span> · 
-                    Продажа: <span id="b-sell-price" style="color:var(--green);font-weight:bold;">38 800 ₽</span>
+                    Покупка: <span id="b-buy-price" style="color:var(--red);font-weight:bold;">41 200 ⓓ</span> · 
+                    Продажа: <span id="b-sell-price" style="color:var(--green);font-weight:bold;">38 800 ⓓ</span>
                 </div>
                 <div class="flex" style="gap:8px; margin-top:6px;">
                     <button class="btn-main" style="flex:1; background:var(--red); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="openBtcSlider('buy')">КУПИТЬ BTC</button>
@@ -338,8 +336,8 @@
                 <div style="font-size:50px;">🎁</div>
                 <h2 style="font-size: clamp(16px, 2.5vw, 20px);">Бонусы за рекламу</h2>
                 <p style="font-size: clamp(11px, 1.8vw, 14px);">Смотри рекламу до конца и получай награды</p>
-                <button class="btn-main" style="width:100%; margin-bottom: 6px; font-size: clamp(11px, 1.8vw, 14px);" onclick="showAdForRub()">💰 +15 000 ₽ ЗА РЕКЛАМУ</button>
-                <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #00ff88, #00cc00); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForUSD()">💵 $50 ЗА РЕКЛАМУ</button>
+                <button class="btn-main" style="width:100%; margin-bottom: 6px; font-size: clamp(11px, 1.8vw, 14px);" onclick="showAdForRub()">💰 +15 000 ⓓ ЗА РЕКЛАМУ</button>
+                <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #00ff88, #00cc00); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForUSD()">✦ 50 ИМПЕРИАЛОВ ЗА РЕКЛАМУ</button>
                 <button class="btn-main" style="width:100%; margin-bottom: 6px; background: linear-gradient(45deg, #ff6600, #ff3300); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForOil()">🛢️ 1 000 НЕФТИ ЗА РЕКЛАМУ</button>
                 <button class="btn-main" style="width:100%; background: linear-gradient(45deg, #ff00ff, #9900ff); font-size: clamp(11px, 1.8vw, 13px);" onclick="showAdForBTC()" id="btc-ad-btn">₿ 1 BTC ЗА РЕКЛАМУ</button>
                 <div id="btc-ad-timer" style="font-size: 11px; color: #888; margin-top: 4px;"></div>
@@ -355,11 +353,11 @@
         <div id="p-bank" class="page">
             <div class="ui-card">
                 <h3 style="font-size: clamp(14px, 2vw, 18px);">🏦 Центральный Банк</h3>
-                <div class="balance-glow" style="font-size:clamp(20px, 4vw, 28px);" id="bank-val">0 ₽</div>
+                <div class="balance-glow" style="font-size:clamp(20px, 4vw, 28px);" id="bank-val">0 ⓓ</div>
 
                 <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;background:rgba(0,255,136,0.08);padding:6px 10px;border-radius:6px;border:1px solid rgba(0,255,136,0.3);">
                     <span>Ставка: <b id="bank-rate" style="color:var(--green);">0.5%</b>/мин</span>
-                    <span>Прирост: <b id="bank-gain" style="color:var(--green);">0 ₽</b>/мин</span>
+                    <span>Прирост: <b id="bank-gain" style="color:var(--green);">0 ⓓ</b>/мин</span>
                 </div>
 
                 <div style="margin-top:10px;">
@@ -379,12 +377,12 @@
 
                 <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #333;">
                     <div class="flex" style="margin-bottom: 6px;">
-                        <div><div style="font-size: 10px; color: #888;">Курс доллара</div><div id="usd-rate" style="font-size: clamp(14px, 2vw, 18px);">75 ₽</div></div>
-                        <div style="text-align: right;"><div style="font-size: 10px; color: #888;">Ваши доллары</div><div style="color: var(--green); font-weight: bold; font-size: clamp(14px, 2vw, 18px);" id="usd-balance">$0</div></div>
+                        <div><div style="font-size: 10px; color: #888;">Курс империала</div><div id="usd-rate" style="font-size: clamp(14px, 2vw, 18px);">75 ⓓ</div></div>
+                        <div style="text-align: right;"><div style="font-size: 10px; color: #888;">Ваши империалы</div><div style="color: var(--green); font-weight: bold; font-size: clamp(14px, 2vw, 18px);" id="usd-balance">✦0</div></div>
                     </div>
                     <div class="flex" style="gap:8px;">
-                        <button class="btn-main" style="flex:1; background: var(--green); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('buy')">КУПИТЬ $</button>
-                        <button class="btn-main" style="flex:1; background: var(--red); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('sell')">ПРОДАТЬ $</button>
+                        <button class="btn-main" style="flex:1; background: var(--green); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('buy')">КУПИТЬ ✦</button>
+                        <button class="btn-main" style="flex:1; background: var(--red); font-size: clamp(10px, 1.5vw, 12px); padding: 6px 10px;" onclick="exchangeCurrency('sell')">ПРОДАТЬ ✦</button>
                     </div>
                 </div>
             </div>
@@ -439,7 +437,7 @@
     <div id="slider-amount" style="font-size: 22px; color: var(--green); margin: 8px 0;">0</div>
     <div class="slider-container" style="margin: 10px 0;"><input type="range" id="slider" class="slider" min="0" max="100" value="0" step="1"></div>
     <div style="display: flex; justify-content: space-between; font-size: 12px; color: #888;"><span id="slider-min">0</span><span id="slider-max">100</span></div>
-    <div id="slider-total" style="margin-top: 6px; color: var(--gold); font-size: 14px;">Итого: 0 ₽</div>
+    <div id="slider-total" style="margin-top: 6px; color: var(--gold); font-size: 14px;">Итого: 0 ⓓ</div>
     <div class="slider-buttons">
         <button class="slider-btn confirm" onclick="confirmSlider()">ПОДТВЕРДИТЬ</button>
         <button class="slider-btn cancel" onclick="closeSlider()">ОТМЕНА</button>
@@ -486,21 +484,15 @@ const PkbSDK_ = {
                 const canShow = await this.sdk.ads.rewarded.canShow();
                 if (!canShow) return false;
                 const result = await this.sdk.ads.rewarded.show();
-                // КРИТИЧНО: проверяем именно rewarded, а не rendered.
-                // rendered === true означает, что реклама открылась,
-                // даже если пользователь закрыл её досрочно.
-                // rewarded === true — только если досмотрено до конца.
                 if (result && typeof result === 'object') {
                     if ('rewarded' in result) return result.rewarded === true;
                     if ('reward' in result) return result.reward === true;
                     if ('completed' in result) return result.completed === true;
-                    // Нет явного флага завершения — награду не даём
                     return false;
                 }
                 return false;
             } catch (e) { console.warn('Ad error:', e); return false; }
         }
-        // Dev fallback (при отсутствии SDK) — имитация полного просмотра
         return new Promise(resolve => setTimeout(() => resolve(true), 400));
     },
     async showFullscreenAd() {
@@ -562,23 +554,26 @@ const DRILL_BASE = 100;
 const DRILL_MULT = 1.6;
 const URAN_DRILL_MAX = 15;
 
-// Бусты
 const BOOST_2X_DURATION = 30000;
 const BOOST_2X_COOLDOWN = 60000;
 const BOOST_5X_DURATION = 60000;
 const BOOST_5X_COOLDOWN = 300000;
+
+// Валюты
+const CUR = 'ⓓ';   // дублон
+const CUR2 = '✦';  // империал
 
 function getDrillCost(level) { return Math.floor(DRILL_BASE * Math.pow(DRILL_MULT, level - 1)); }
 
 // ================= КОНФИГ БИЗНЕСОВ =================
 const bizConfig = [
     { id:'ref',    name:'НПЗ',                 icon:'🏭', price:5000,        cap:30, mult:1.22, perUnit:8,   unitLabel:'нефть → бензин/с', desc:'Перерабатывает нефть в бензин' },
-    { id:'gas',    name:'АЗС',                 icon:'⛽', price:15000,       cap:50, mult:1.22, perUnit:4,   unitLabel:'бензин → ₽/с',     desc:'Продаёт бензин по 30 ₽/ед.' },
+    { id:'gas',    name:'АЗС',                 icon:'⛽', price:15000,       cap:50, mult:1.22, perUnit:4,   unitLabel:'бензин → ⓓ/с',     desc:'Продаёт бензин по 30 ⓓ/ед.' },
     { id:'plt',    name:'Буровая вышка',       icon:'⚓', price:100000,      cap:50, mult:1.22, perUnit:15,  unitLabel:'нефти/с',          desc:'Добывает нефть' },
     { id:'tnk',    name:'Танкер',              icon:'🚢', price:1000000,     cap:25, mult:1.30, perUnit:100, unitLabel:'нефти/с',          desc:'Мощная добыча нефти' },
     { id:'pipe',   name:'Инфраструктура',      icon:'🛠️', price:300000,      cap:20, mult:1.30, perUnit:2,   unitLabel:'% ко всему бизнесу', desc:'Ускоряет весь бизнес на 2%' },
-    { id:'chem',   name:'Химзавод',            icon:'🧪', price:2000000,     cap:30, mult:1.30, perUnit:2,   unitLabel:'бензин → ₽/с',     desc:'Продаёт бензин по 100 ₽/ед.' },
-    { id:'export', name:'Экспортный терминал', icon:'🛳️', price:10000000,    cap:20, mult:1.35, perUnit:1,   unitLabel:'нефть → $/с',      desc:'Продаёт нефть по $3/ед.' },
+    { id:'chem',   name:'Химзавод',            icon:'🧪', price:2000000,     cap:30, mult:1.30, perUnit:2,   unitLabel:'бензин → ⓓ/с',     desc:'Продаёт бензин по 100 ⓓ/ед.' },
+    { id:'export', name:'Экспортный терминал', icon:'🛳️', price:10000000,    cap:20, mult:1.35, perUnit:1,   unitLabel:'нефть → ✦/с',      desc:'Продаёт нефть по 3 ✦/ед.' },
     { id:'space',  name:'Космодром',           icon:'🚀', price:50000000000, cap:1,  mult:1.00, perUnit:0,   unitLabel:'',                 desc:'Разблокирует космические миссии' }
 ];
 
@@ -643,7 +638,6 @@ function loadGame() {
                 }
             }
         }
-        // Миграция
         if (state.lux && state.lux.length > 0) {
             const idMap = { c: 'car', h: 'mansion', r: 'spaceship', i: 'villa', island: 'island' };
             state.lux = state.lux.map(id => idMap[id] || id).filter((v, i, a) => a.indexOf(v) === i);
@@ -701,13 +695,13 @@ function getBtcSellPrice() {
 async function showAdForRub() {
     if (isPaused) return; isPaused = true;
     const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
-    if (ok) { state.m += 15000; state.total_earned += 15000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +15 000 ₽', 'success'); saveWithDelay(); }
+    if (ok) { state.m += 15000; state.total_earned += 15000; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +15 000 ' + CUR, 'success'); saveWithDelay(); }
     else showGameNotification('Реклама не досмотрена', 'error');
 }
 async function showAdForUSD() {
     if (isPaused) return; isPaused = true;
     const ok = await PkbSDK_.showRewardedAd(); isPaused = false;
-    if (ok) { state.usd += 50; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +$50', 'success'); saveWithDelay(); }
+    if (ok) { state.usd += 50; update(); playSound(1000, 'sine', 0.5); showGameNotification('✅ +50 империалов', 'success'); saveWithDelay(); }
     else showGameNotification('Реклама не досмотрена', 'error');
 }
 async function showAdForOil() {
@@ -768,11 +762,8 @@ async function activateBoost2x() {
         playSound(800, 'sine', 0.5);
         showGameNotification('✅ 2X активирован на 30с', 'success');
         saveWithDelay();
-    } else {
-        showGameNotification('Реклама не досмотрена', 'error');
-    }
+    } else showGameNotification('Реклама не досмотрена', 'error');
 }
-
 async function activateBoost5x() {
     if (isPaused) return;
     const now = Date.now();
@@ -797,11 +788,8 @@ async function activateBoost5x() {
         playSound(1000, 'sine', 0.6);
         showGameNotification('⚡ 5X активирован на 60с', 'success');
         saveWithDelay();
-    } else {
-        showGameNotification('Реклама не досмотрена', 'error');
-    }
+    } else showGameNotification('Реклама не досмотрена', 'error');
 }
-
 function updateBoostsDisplay() {
     const now = Date.now();
     const badge = document.getElementById('boost-badge');
@@ -814,53 +802,39 @@ function updateBoostsDisplay() {
     const cd2x = Math.max(0, state.boost2x_cooldown - now);
     const cd5x = Math.max(0, state.boost5x_cooldown - now);
 
-    // --- 2x ---
     if (active2x) {
         btn2x.innerHTML = '🎬 2X АКТИВНО (' + Math.ceil((state.boost_end - now)/1000) + 'с)';
-        btn2x.disabled = true;
-        btn2x.style.opacity = '0.7';
+        btn2x.disabled = true; btn2x.style.opacity = '0.7';
     } else if (cd2x > 0) {
         btn2x.innerHTML = '🎬 2X КЛИК — ' + Math.ceil(cd2x/1000) + 'с';
-        btn2x.disabled = true;
-        btn2x.style.opacity = '0.5';
+        btn2x.disabled = true; btn2x.style.opacity = '0.5';
     } else if (active5x) {
         btn2x.innerHTML = '🎬 2X (5X активен)';
-        btn2x.disabled = true;
-        btn2x.style.opacity = '0.5';
+        btn2x.disabled = true; btn2x.style.opacity = '0.5';
     } else {
         state.boost_active = false;
         btn2x.innerHTML = '🎬 2X КЛИК НА 30 СЕК';
-        btn2x.disabled = false;
-        btn2x.style.opacity = '1';
+        btn2x.disabled = false; btn2x.style.opacity = '1';
     }
 
-    // --- 5x ---
     if (active5x) {
         btn5x.innerHTML = '⚡ 5X АКТИВНО (' + Math.ceil((state.boost5x_end - now)/1000) + 'с)';
-        btn5x.disabled = true;
-        btn5x.style.opacity = '0.7';
+        btn5x.disabled = true; btn5x.style.opacity = '0.7';
     } else if (cd5x > 0) {
         const m = Math.floor(cd5x / 60000);
         const s = Math.floor((cd5x % 60000) / 1000);
         btn5x.innerHTML = '⚡ 5X — ' + m + ':' + s.toString().padStart(2,'0');
-        btn5x.disabled = true;
-        btn5x.style.opacity = '0.5';
+        btn5x.disabled = true; btn5x.style.opacity = '0.5';
     } else {
         state.boost5x_active = false;
         btn5x.innerHTML = '⚡ 5X КЛИК НА 60 СЕК';
-        btn5x.disabled = false;
-        btn5x.style.opacity = '1';
+        btn5x.disabled = false; btn5x.style.opacity = '1';
     }
 
-    // --- Бейдж ---
     if (active5x) {
-        badge.style.display = 'block';
-        badge.textContent = '5x';
-        badge.style.background = 'var(--purple)';
+        badge.style.display = 'block'; badge.textContent = '5x'; badge.style.background = 'var(--purple)';
     } else if (active2x) {
-        badge.style.display = 'block';
-        badge.textContent = '2x';
-        badge.style.background = 'var(--green)';
+        badge.style.display = 'block'; badge.textContent = '2x'; badge.style.background = 'var(--green)';
     } else {
         badge.style.display = 'none';
     }
@@ -873,7 +847,7 @@ function openOilSlider(action) {
         const sp = getOilSellPrice();
         currentSliderType = 'oil'; currentSliderAction = 'sell'; currentSliderPrice = sp;
         document.getElementById('slider-icon').innerHTML = '🛢️';
-        document.getElementById('slider-title').innerHTML = 'Продажа нефти (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-title').innerHTML = 'Продажа нефти (по ' + sp.toLocaleString('ru-RU') + ' ' + CUR + ')';
         document.getElementById('slider-min').innerHTML = '0';
         document.getElementById('slider-max').innerHTML = Math.floor(state.o).toLocaleString('ru-RU');
         const s = document.getElementById('slider');
@@ -889,7 +863,7 @@ function openGasSlider(action) {
         const sp = getGasSellPrice();
         currentSliderType = 'gas'; currentSliderAction = 'sell'; currentSliderPrice = sp;
         document.getElementById('slider-icon').innerHTML = '⛽';
-        document.getElementById('slider-title').innerHTML = 'Продажа бензина (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-title').innerHTML = 'Продажа бензина (по ' + sp.toLocaleString('ru-RU') + ' ' + CUR + ')';
         document.getElementById('slider-min').innerHTML = '0';
         document.getElementById('slider-max').innerHTML = Math.floor(state.g).toLocaleString('ru-RU');
         const s = document.getElementById('slider');
@@ -903,10 +877,10 @@ function openBtcSlider(action) {
     if (action === 'buy') {
         const bp = getBtcBuyPrice();
         const maxBtc = Math.floor(state.m / bp);
-        if (maxBtc <= 0) { showGameNotification('Недостаточно рублей!', 'error'); return; }
+        if (maxBtc <= 0) { showGameNotification('Недостаточно дублонов!', 'error'); return; }
         currentSliderType = 'btc'; currentSliderAction = 'buy'; currentSliderPrice = bp;
         document.getElementById('slider-icon').innerHTML = '₿';
-        document.getElementById('slider-title').innerHTML = 'Покупка BTC (по ' + bp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-title').innerHTML = 'Покупка BTC (по ' + bp.toLocaleString('ru-RU') + ' ' + CUR + ')';
         document.getElementById('slider-min').innerHTML = '0';
         document.getElementById('slider-max').innerHTML = maxBtc.toLocaleString('ru-RU');
         const s = document.getElementById('slider');
@@ -919,7 +893,7 @@ function openBtcSlider(action) {
         const sp = getBtcSellPrice();
         currentSliderType = 'btc'; currentSliderAction = 'sell'; currentSliderPrice = sp;
         document.getElementById('slider-icon').innerHTML = '₿';
-        document.getElementById('slider-title').innerHTML = 'Продажа BTC (по ' + sp.toLocaleString('ru-RU') + ' ₽)';
+        document.getElementById('slider-title').innerHTML = 'Продажа BTC (по ' + sp.toLocaleString('ru-RU') + ' ' + CUR + ')';
         document.getElementById('slider-min').innerHTML = '0';
         document.getElementById('slider-max').innerHTML = state.btc.toFixed(3);
         const s = document.getElementById('slider');
@@ -935,7 +909,7 @@ function updateSliderDisplay() {
     const total = amount * currentSliderPrice;
     const isBtcSell = currentSliderType === 'btc' && currentSliderAction === 'sell';
     document.getElementById('slider-amount').innerHTML = isBtcSell ? amount.toFixed(3) : Math.floor(amount).toLocaleString('ru-RU');
-    document.getElementById('slider-total').innerHTML = 'Итого: ' + Math.floor(total).toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('slider-total').innerHTML = 'Итого: ' + Math.floor(total).toLocaleString('ru-RU') + ' ' + CUR;
 }
 function confirmSlider() {
     const amount = parseFloat(document.getElementById('slider').value);
@@ -946,7 +920,7 @@ function confirmSlider() {
             const gain = Math.floor(a * currentSliderPrice);
             state.o -= a; state.m += gain; state.total_earned += gain;
             playSound(300, 'sine', 0.2);
-            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' нефти за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' нефти за ' + gain.toLocaleString('ru-RU') + ' ' + CUR, 'success');
             saveWithDelay();
         }
     } else if (currentSliderType === 'gas' && currentSliderAction === 'sell') {
@@ -955,7 +929,7 @@ function confirmSlider() {
             const gain = Math.floor(a * currentSliderPrice);
             state.g -= a; state.m += gain; state.total_earned += gain;
             playSound(400, 'sine', 0.15);
-            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' бензина за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+            showGameNotification('Продано ' + a.toLocaleString('ru-RU') + ' бензина за ' + gain.toLocaleString('ru-RU') + ' ' + CUR, 'success');
             saveWithDelay();
         }
     } else if (currentSliderType === 'btc') {
@@ -965,7 +939,7 @@ function confirmSlider() {
             if (state.m >= cost) {
                 state.m -= cost; state.btc += a;
                 playSound(600, 'sine', 0.1);
-                showGameNotification('Куплено ' + a + ' BTC за ' + cost.toLocaleString('ru-RU') + ' ₽', 'success');
+                showGameNotification('Куплено ' + a + ' BTC за ' + cost.toLocaleString('ru-RU') + ' ' + CUR, 'success');
                 saveWithDelay();
             }
         } else if (currentSliderAction === 'sell') {
@@ -973,7 +947,7 @@ function confirmSlider() {
                 const gain = Math.floor(amount * currentSliderPrice);
                 state.btc -= amount; state.m += gain; state.total_earned += gain;
                 playSound(700, 'sine', 0.1);
-                showGameNotification('Продано ' + amount.toFixed(3) + ' BTC за ' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+                showGameNotification('Продано ' + amount.toFixed(3) + ' BTC за ' + gain.toLocaleString('ru-RU') + ' ' + CUR, 'success');
                 saveWithDelay();
             }
         }
@@ -1005,10 +979,10 @@ const wheel_prizes = [
     { type: 'oil', amount: 500, icon: '🛢️', color: '#ffcc00', text: '500 нефти' },
     { type: 'oil', amount: 1000, icon: '🛢️', color: '#00ff88', text: '1000 нефти' },
     { type: 'oil', amount: 2000, icon: '🛢️', color: '#ff3366', text: '2000 нефти' },
-    { type: 'usd', amount: 5, icon: '💵', color: '#00cc00', text: '$5' },
+    { type: 'usd', amount: 5, icon: '✦', color: '#00cc00', text: '5 имп.' },
     { type: 'uranium', amount: 50, icon: '☢️', color: '#ff9966', text: '50 урана' },
     { type: 'uranium', amount: 100, icon: '☢️', color: '#39ff14', text: '100 урана' },
-    { type: 'usd', amount: 10, icon: '💎', color: '#0099ff', text: '$10' },
+    { type: 'usd', amount: 10, icon: '✦', color: '#0099ff', text: '10 имп.' },
     { type: 'btc', amount: 0.5, icon: '₿', color: '#cc00ff', text: '0.5 BTC' }
 ];
 
@@ -1048,7 +1022,7 @@ function playSound(freq, type, dur) {
 function switchToUranClicker() {
     if (state.items.uranium_equipment > 0) {
         currentClicker = 'uran'; nav('uran', null); updateUranDisplay();
-    } else showGameNotification('Купите урановое оборудование за $100 млн!', 'error');
+    } else showGameNotification('Купите урановое оборудование за 100 млн империалов!', 'error');
 }
 function switchToOilClicker() { currentClicker = 'oil'; nav('mining', document.querySelectorAll('.n-item')[0]); }
 
@@ -1062,7 +1036,7 @@ function renderUranItems() {
         html += '<div class="item-card" style="border-color: var(--uran);">' +
             '<div class="item-icon">' + item.icon + '</div>' +
             '<div class="item-name">' + item.name + '</div>' +
-            '<div class="item-price">' + (atMax ? 'МАКС' : cost.toLocaleString('ru-RU') + ' $') + '</div>' +
+            '<div class="item-price">' + (atMax ? 'МАКС' : cost.toLocaleString('ru-RU') + ' ' + CUR2) + '</div>' +
             '<div class="item-owned">' + owned + '/' + item.max + '</div>' +
             '<button class="btn-main" style="margin-top:4px;padding:5px 8px;font-size:10px;background:var(--uran);color:black;" ' +
             'onclick="buyUraniumItem(\'' + item.id + '\')"' + (canBuy ? '' : ' disabled') + '>' +
@@ -1082,7 +1056,7 @@ function buyUraniumItem(itemId) {
         updateUranDisplay(); renderUranItems();
         showGameNotification('✅ Куплено', 'success');
         saveWithDelay();
-    } else showGameNotification('❌ Недостаточно $!', 'error');
+    } else showGameNotification('❌ Недостаточно империалов!', 'error');
 }
 function updateUranDisplay() {
     if (!document.getElementById('uran-val')) return;
@@ -1098,7 +1072,7 @@ function updateUranDisplay() {
     } else {
         const cost = Math.floor(20000 * Math.pow(1.8, state.uranium_drill - 1));
         info.innerText = 'Уровень ' + state.uranium_drill + '/' + URAN_DRILL_MAX;
-        btn.innerText = cost.toLocaleString('ru-RU') + ' $';
+        btn.innerText = cost.toLocaleString('ru-RU') + ' ' + CUR2;
         btn.disabled = state.usd < cost;
     }
 }
@@ -1144,31 +1118,25 @@ function renderWheel() {
 
     const N = wheel_prizes.length;
     const segAngle = 360 / N;
-    // Радиус метки: 36% от размера колеса — безопасно внутри круга
     const LABEL_RADIUS = 36;
 
     wheel_prizes.forEach((p, i) => {
         const a = i * segAngle;
         const b = (i + 1) * segAngle;
 
-        // Сектор
         const seg = document.createElement('div');
         seg.className = 'wheel-segment';
         seg.style.background = p.color;
         seg.style.clipPath = sectorPolygon(a, b);
         wheel.appendChild(seg);
 
-        // Метка (внутри колеса)
         const midAngle = (a + b) / 2;
         const rad = midAngle * Math.PI / 180;
         const labelX = 50 + LABEL_RADIUS * Math.sin(rad);
         const labelY = 50 - LABEL_RADIUS * Math.cos(rad);
 
-        // Переворачиваем текст для нижних секторов, чтобы читался нормально
         let textRotation = midAngle;
-        if (midAngle > 90 && midAngle < 270) {
-            textRotation = midAngle + 180;
-        }
+        if (midAngle > 90 && midAngle < 270) textRotation = midAngle + 180;
 
         const label = document.createElement('div');
         label.className = 'wheel-label';
@@ -1178,7 +1146,6 @@ function renderWheel() {
         label.innerHTML = '<div class="wl-icon">' + p.icon + '</div><div class="wl-text">' + p.text + '</div>';
         wheel.appendChild(label);
 
-        // Карточка в списке призов
         const card = document.createElement('div');
         card.style.cssText = 'background:' + p.color + ';padding:4px;border-radius:6px;text-align:center;color:#000;font-size:8px;font-weight:bold;';
         card.innerHTML = p.icon + ' ' + p.text;
@@ -1237,8 +1204,6 @@ function performSpin() {
     const idx = Math.floor(Math.random() * N);
     const prize = wheel_prizes[idx];
 
-    // Сектор idx при rotate(0) занимает [idx*segAngle, (idx+1)*segAngle] по часовой от 12ч.
-    // Центр сектора = idx*segAngle + segAngle/2. Поворачиваем так, чтобы центр был под стрелкой.
     const jitter = (Math.random() - 0.5) * segAngle * 0.5;
     const targetAngleRaw = -(idx * segAngle + segAngle / 2) + jitter;
     const targetAngle = ((targetAngleRaw % 360) + 360) % 360;
@@ -1282,7 +1247,7 @@ function showPrize(prize) {
     let text = '';
     if (prize.type === 'oil') { state.o += prize.amount; text = '+' + prize.amount.toLocaleString('ru-RU') + ' нефти'; }
     else if (prize.type === 'uranium') { state.uranium += prize.amount; text = '+' + prize.amount.toLocaleString('ru-RU') + ' урана'; }
-    else if (prize.type === 'usd') { state.usd += prize.amount; text = '+$' + prize.amount; }
+    else if (prize.type === 'usd') { state.usd += prize.amount; text = '+' + prize.amount + ' империалов'; }
     else if (prize.type === 'btc') { state.btc += prize.amount; text = '+' + prize.amount + ' BTC'; }
 
     document.getElementById('prize-amount').textContent = text;
@@ -1307,11 +1272,11 @@ function canTriggerEvents() { return Math.min(Math.floor((state.total_earned || 
 function triggerRandomEvent() {
     if (!canTriggerEvents() || Math.random() > 0.02) return;
     const events = [
-        { type: 'sheikh', title: '👳 ШЕЙХ ПРЕДЛАГАЕТ', msg: 'Шейх хочет купить 1 баррель нефти за $75', can: () => state.o >= 1, act: () => { if(state.o>=1){state.o-=1;state.usd+=75;showGameNotification('+$75 за нефть','success');saveWithDelay();} } },
+        { type: 'sheikh', title: '👳 ШЕЙХ ПРЕДЛАГАЕТ', msg: 'Шейх хочет купить 1 баррель нефти за 75 империалов', can: () => state.o >= 1, act: () => { if(state.o>=1){state.o-=1;state.usd+=75;showGameNotification('+75 империалов за нефть','success');saveWithDelay();} } },
         { type: 'leak', title: '🛢️ УТЕЧКА', msg: 'Потеряно 10% нефти', can: () => state.o >= 100, act: () => { const lost=Math.floor(state.o*0.1); state.o-=lost; showGameNotification('-' + lost.toLocaleString('ru-RU') + ' нефти','error'); saveWithDelay(); } },
-        { type: 'explosion', title: '💥 ВЗРЫВ', msg: 'Штраф: $500', can: () => state.usd >= 500, act: () => { state.usd-=500; showGameNotification('-$500 штраф','error'); saveWithDelay(); } },
-        { type: 'inspector', title: '👮 ИНСПЕКЦИЯ', msg: 'Штраф: $300', can: () => state.usd >= 300, act: () => { state.usd-=300; showGameNotification('-$300 штраф','error'); saveWithDelay(); } },
-        { type: 'bonus', title: '🎁 БОНУС', msg: '+10 000 ₽', can: () => true, act: () => { state.m+=10000; state.total_earned+=10000; showGameNotification('+10 000 ₽','success'); saveWithDelay(); }, single: true }
+        { type: 'explosion', title: '💥 ВЗРЫВ', msg: 'Штраф: 500 империалов', can: () => state.usd >= 500, act: () => { state.usd-=500; showGameNotification('-500 империалов штраф','error'); saveWithDelay(); } },
+        { type: 'inspector', title: '👮 ИНСПЕКЦИЯ', msg: 'Штраф: 300 империалов', can: () => state.usd >= 300, act: () => { state.usd-=300; showGameNotification('-300 империалов штраф','error'); saveWithDelay(); } },
+        { type: 'bonus', title: '🎁 БОНУС', msg: '+10 000 ' + CUR, can: () => true, act: () => { state.m+=10000; state.total_earned+=10000; showGameNotification('+10 000 ' + CUR,'success'); saveWithDelay(); }, single: true }
     ];
     const available = events.filter(e => e.can());
     if (!available.length) return;
@@ -1394,7 +1359,6 @@ document.getElementById('rig-btn').addEventListener('click', function(e) {
     if (state.items.gold_drill > 0) oil += state.items.gold_drill * itemsData[0].bonus;
     if (state.items.oil_tank > 0) oil *= (1 + state.items.oil_tank * itemsData[1].bonus);
 
-    // Буст: берём максимальный из активных (не суммируем)
     let boostMult = 1;
     if (state.boost_active && now < state.boost_end) boostMult = Math.max(boostMult, 2);
     if (state.boost5x_active && now < state.boost5x_end) boostMult = Math.max(boostMult, 5);
@@ -1438,29 +1402,29 @@ function createParticle(x, y, txt) {
 
 // ================= ОБНОВЛЕНИЕ UI =================
 function update() {
-    document.getElementById('m-display').innerText = Math.floor(state.m).toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('m-display').innerText = Math.floor(state.m).toLocaleString('ru-RU') + ' ' + CUR;
     document.getElementById('o-val').innerText = Math.floor(state.o).toLocaleString('ru-RU');
     document.getElementById('g-val').innerText = Math.floor(state.g).toLocaleString('ru-RU');
     document.getElementById('b-val').innerText = state.btc.toFixed(3);
     document.getElementById('s-val').innerText = Math.floor(state.s).toLocaleString('ru-RU');
-    document.getElementById('bank-val').innerText = Math.floor(state.s).toLocaleString('ru-RU') + ' ₽';
+    document.getElementById('bank-val').innerText = Math.floor(state.s).toLocaleString('ru-RU') + ' ' + CUR;
     document.getElementById('usd-val').innerText = state.usd.toLocaleString('ru-RU');
-    document.getElementById('usd-balance').innerText = '$' + state.usd.toLocaleString('ru-RU');
-    document.getElementById('usd-rate').innerText = usdRate.toFixed(0) + ' ₽';
+    document.getElementById('usd-balance').innerText = CUR2 + state.usd.toLocaleString('ru-RU');
+    document.getElementById('usd-rate').innerText = usdRate.toFixed(0) + ' ' + CUR;
 
-    const oP = document.getElementById('o-price'); if (oP) oP.innerText = Math.floor(pOil) + ' ₽';
-    const oS = document.getElementById('o-sell-price'); if (oS) oS.innerText = getOilSellPrice().toLocaleString('ru-RU') + ' ₽';
-    const gP = document.getElementById('g-price'); if (gP) gP.innerText = Math.floor(pGas) + ' ₽';
-    const gS = document.getElementById('g-sell-price'); if (gS) gS.innerText = getGasSellPrice().toLocaleString('ru-RU') + ' ₽';
-    const bP = document.getElementById('b-price'); if (bP) bP.innerText = Math.floor(pBtc).toLocaleString('ru-RU') + ' ₽';
-    const bB = document.getElementById('b-buy-price'); if (bB) bB.innerText = getBtcBuyPrice().toLocaleString('ru-RU') + ' ₽';
-    const bS = document.getElementById('b-sell-price'); if (bS) bS.innerText = getBtcSellPrice().toLocaleString('ru-RU') + ' ₽';
+    const oP = document.getElementById('o-price'); if (oP) oP.innerText = Math.floor(pOil) + ' ' + CUR;
+    const oS = document.getElementById('o-sell-price'); if (oS) oS.innerText = getOilSellPrice().toLocaleString('ru-RU') + ' ' + CUR;
+    const gP = document.getElementById('g-price'); if (gP) gP.innerText = Math.floor(pGas) + ' ' + CUR;
+    const gS = document.getElementById('g-sell-price'); if (gS) gS.innerText = getGasSellPrice().toLocaleString('ru-RU') + ' ' + CUR;
+    const bP = document.getElementById('b-price'); if (bP) bP.innerText = Math.floor(pBtc).toLocaleString('ru-RU') + ' ' + CUR;
+    const bB = document.getElementById('b-buy-price'); if (bB) bB.innerText = getBtcBuyPrice().toLocaleString('ru-RU') + ' ' + CUR;
+    const bS = document.getElementById('b-sell-price'); if (bS) bS.innerText = getBtcSellPrice().toLocaleString('ru-RU') + ' ' + CUR;
 
     const bankRate = getBankRate(state.s);
     const bankRateEl = document.getElementById('bank-rate');
     const bankGainEl = document.getElementById('bank-gain');
     if (bankRateEl) bankRateEl.innerText = (bankRate * 100).toFixed(1) + '%';
-    if (bankGainEl) bankGainEl.innerText = Math.floor(state.s * bankRate).toLocaleString('ru-RU') + ' ₽';
+    if (bankGainEl) bankGainEl.innerText = Math.floor(state.s * bankRate).toLocaleString('ru-RU') + ' ' + CUR;
 
     const drInfo = document.getElementById('dr-info');
     const drBtn = document.getElementById('btn-upg-val');
@@ -1469,7 +1433,7 @@ function update() {
     } else {
         const dc = getDrillCost(state.dr);
         drInfo.innerText = 'Уровень ' + state.dr + '/' + DRILL_MAX;
-        drBtn.innerText = dc.toLocaleString('ru-RU') + ' ₽';
+        drBtn.innerText = dc.toLocaleString('ru-RU') + ' ' + CUR;
         drBtn.disabled = state.m < dc;
     }
 
@@ -1518,7 +1482,7 @@ function renderItems() {
         const owned = state.items[item.id] || 0;
         const atMax = owned >= item.max;
         const cost = Math.floor(item.basePrice * Math.pow(item.priceMult, owned));
-        const currency = item.price_currency === 'usd' ? '$' : '₽';
+        const currency = item.price_currency === 'usd' ? CUR2 : CUR;
         const balance = item.price_currency === 'usd' ? state.usd : state.m;
         const canBuy = !atMax && balance >= cost;
         html += '<div class="item-card">' +
@@ -1577,7 +1541,7 @@ function renderBiz() {
             (b.perUnit > 0 ? '<div style="font-size:10px;color:var(--gold);margin-top:1px;">' + b.perUnit + ' ' + b.unitLabel + ' за ед.</div>' : '') +
             '</div>' +
             '<button class="btn-main" style="font-size:10px;padding:6px 10px;min-width:96px;' + (atCap ? 'background:#444;box-shadow:none;' : '') + '" onclick="buyBiz(\'' + b.id + '\')"' + (atCap || state.m < cost ? ' disabled' : '') + '>' +
-            (atCap ? 'МАКСИМУМ' : cost.toLocaleString('ru-RU') + ' ₽') + '</button></div>' + progress + '</div>';
+            (atCap ? 'МАКСИМУМ' : cost.toLocaleString('ru-RU') + ' ' + CUR) + '</button></div>' + progress + '</div>';
     });
     document.getElementById('biz-container').innerHTML = h;
 }
@@ -1592,7 +1556,7 @@ function buyBiz(id) {
         playSound(500, 'square', 0.2);
         if (id === 'space') showGameNotification('🚀 Космодром построен!', 'success');
         update(); saveWithDelay();
-    } else showGameNotification('Недостаточно денег!', 'error');
+    } else showGameNotification('Недостаточно дублонов!', 'error');
 }
 
 // ================= КОСМОС =================
@@ -1606,10 +1570,10 @@ function renderSpace() {
             '<div class="flex"><div><div style="font-size:20px;">🚀</div><div><b>Космические миссии</b></div></div>' +
             '<div style="text-align:right;"><div style="font-size:10px;color:#888;">Ракеты:</div><div style="color:var(--gold);font-weight:bold;">' + (state.rockets || 0) + '</div></div></div>' +
             '<div style="margin-top:6px;">' +
-            '<button class="mission-btn" onclick="buyRocket(' + cost + ')"' + (canBuy ? '' : ' disabled') + '>КУПИТЬ РАКЕТУ $' + (cost / 1000000).toFixed(0) + 'М</button>' +
+            '<button class="mission-btn" onclick="buyRocket(' + cost + ')"' + (canBuy ? '' : ' disabled') + '>КУПИТЬ РАКЕТУ ' + (cost / 1000000).toFixed(0) + 'М ' + CUR2 + '</button>' +
             '<button class="mission-btn" style="background:linear-gradient(45deg,#00cc00,#00ff88);margin-top:6px;" onclick="launchMission()"' + (canLaunch ? '' : ' disabled') + '>ЗАПУСТИТЬ МИССИЮ</button>' +
             '<div class="mission-info">• 1 ракета = 1 миссия<br>• Шанс успеха: 80%<br>• Космо-нефть: 100–500 ед.<br>• Риск потери: 20%</div>' +
-            ((state.space_oil || 0) > 0 ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #333;"><div class="flex"><div>🛢️ Космо-нефть:</div><div style="color:var(--gold);font-weight:bold;">' + (state.space_oil || 0).toLocaleString('ru-RU') + '</div></div><button class="mission-btn" style="background:var(--gold);color:#000;margin-top:4px;" onclick="sellSpaceOil()">ПРОДАТЬ (100 ₽/ед.)</button></div>' : '') +
+            ((state.space_oil || 0) > 0 ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #333;"><div class="flex"><div>🛢️ Космо-нефть:</div><div style="color:var(--gold);font-weight:bold;">' + (state.space_oil || 0).toLocaleString('ru-RU') + '</div></div><button class="mission-btn" style="background:var(--gold);color:#000;margin-top:4px;" onclick="sellSpaceOil()">ПРОДАТЬ (100 ' + CUR + '/ед.)</button></div>' : '') +
             '</div></div>';
     }
     document.getElementById('space-container').innerHTML = html;
@@ -1643,7 +1607,7 @@ function sellSpaceOil() {
         state.m += total; state.total_earned += total; state.space_oil = 0;
         playSound(600, 'sine', 0.3);
         renderSpace(); update();
-        showGameNotification('✅ Продано за ' + total.toLocaleString('ru-RU') + ' ₽', 'success');
+        showGameNotification('✅ Продано за ' + total.toLocaleString('ru-RU') + ' ' + CUR, 'success');
         saveWithDelay();
     }
 }
@@ -1674,7 +1638,7 @@ function renderLux() {
             html += '<div class="ui-card flex" style="padding:8px 10px;margin-bottom:6px;' + (own ? 'border-color:var(--green);' : '') + '">' +
                 '<div><span style="font-size:22px;">' + l.icon + '</span> <b style="font-size:12px;">' + l.name + '</b></div>' +
                 '<button class="btn-main" style="font-size:10px;padding:4px 10px;' + (own ? 'background:var(--green);color:#000;' : '') + '" onclick="buyLux(\'' + l.id + '\')"' + (!canBuy ? ' disabled' : '') + '>' +
-                (own ? '✅' : l.price.toLocaleString('ru-RU') + ' ₽') + '</button></div>';
+                (own ? '✅' : l.price.toLocaleString('ru-RU') + ' ' + CUR) + '</button></div>';
         });
     });
     container.innerHTML = html;
@@ -1689,7 +1653,7 @@ function buyLux(id) {
         playSound(800, 'sine', 0.5);
         showGameNotification('✅ Куплено: ' + l.name, 'success');
         update(); saveWithDelay();
-    } else showGameNotification('❌ Недостаточно денег!', 'error');
+    } else showGameNotification('❌ Недостаточно дублонов!', 'error');
 }
 
 // ================= ПРОКАЧКА =================
@@ -1725,9 +1689,9 @@ function bankAction(action) {
 function exchangeCurrency(type) {
     if (type === 'buy') {
         const amount = Math.floor(state.s * 0.25);
-        const usd = Math.floor(amount / usdRate);
-        if (state.s >= amount && usd > 0) { state.s -= amount; state.usd += usd; playSound(500, 'sine', 0.2); update(); saveWithDelay(); }
-        else showGameNotification('Недостаточно рублей!', 'error');
+        const gained = Math.floor(amount / usdRate);
+        if (state.s >= amount && gained > 0) { state.s -= amount; state.usd += gained; playSound(500, 'sine', 0.2); update(); saveWithDelay(); }
+        else showGameNotification('Недостаточно дублонов!', 'error');
     } else if (type === 'sell') {
         if (state.usd > 0) { state.m += Math.floor(state.usd * usdRate); state.usd = 0; playSound(600, 'sine', 0.2); update(); saveWithDelay(); }
     }
@@ -1744,7 +1708,7 @@ function activatePromoCode() {
         state.used_promos.push(code);
         state.m += p.rub; state.usd += p.usd; state.o += p.oil; state.total_earned += p.rub;
         input.value = '';
-        showGameNotification('✅ +' + p.rub.toLocaleString('ru-RU') + ' ₽, +$' + p.usd + ', +' + p.oil + ' нефти', 'success');
+        showGameNotification('✅ +' + p.rub.toLocaleString('ru-RU') + ' ' + CUR + ', +' + p.usd + ' ' + CUR2 + ', +' + p.oil + ' нефти', 'success');
         playSound(800, 'sine', 0.5); update(); saveWithDelay();
     } else showGameNotification('Неверный промокод!', 'error');
 }
@@ -1837,7 +1801,7 @@ setInterval(function() {
         if (gain > 0) {
             state.s += gain;
             if (gain > 1000) {
-                showGameNotification('🏦 +' + gain.toLocaleString('ru-RU') + ' ₽', 'success');
+                showGameNotification('🏦 +' + gain.toLocaleString('ru-RU') + ' ' + CUR, 'success');
                 playSound(800, 'sine', 0.3);
             }
             update(); saveWithDelay();
